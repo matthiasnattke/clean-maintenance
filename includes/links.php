@@ -156,8 +156,8 @@ function clean_maintenance_filter_links( $html, $s = null, $home = '', $current 
 			if ( rtrim( $path, '/' ) === rtrim( (string) $current, '/' ) || '' === $label ) {
 				return $keep ? '<div class="cm-limited-nav">' . $keep . '</div>' : '';
 			}
-			/* translators: %s: name of the page the link leads to, e.g. "Projects" (kept as its own element so translation plugins translate it like the menu). */
-			return '<div class="cm-limited-nav"><p class="cm-limited-hint"><a href="' . esc_url( html_entity_decode( $a[2], ENT_QUOTES ) ) . '">' . sprintf( esc_html__( 'See %s', 'clean-maintenance' ), '<span class="cm-limited-label">' . esc_html( $label ) . '</span>' ) . '</a></p>' . $keep . '</div>';
+			// Only the name of the entry, as in the menu – translation plugins translate it the same way.
+			return '<div class="cm-limited-nav"><p class="cm-limited-hint"><a href="' . esc_url( html_entity_decode( $a[2], ENT_QUOTES ) ) . '">' . esc_html( $label ) . '</a></p>' . $keep . '</div>';
 		},
 		(string) $out
 	);
