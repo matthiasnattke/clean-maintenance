@@ -386,7 +386,7 @@ test( 'A menu with a single entry left becomes a hint, the language switch stays
 	$GLOBALS['cm_test_options']['trp_settings'] = array( 'url-slugs' => array( 'de_DE' => 'de', 'en_US' => 'en' ) );
 	$s    = settings( array( 'exclude' => 'projekte' ) );
 	$html = '<nav aria-label="Menu"><ul><li><a href="/">Blog</a></li><li><a href="/projekte/">Projekte</a></li></ul><a class="cb-lang" href="/en/projekte/" hreflang="en">EN</a></nav>';
-	same( '<div class="cm-limited-nav"><p class="cm-limited-hint"><a href="/projekte/">See Projekte</a></p><a class="cb-lang" href="/en/projekte/" hreflang="en">EN</a></div>', clean_maintenance_filter_links( $html, $s, 'https://example.org/', '/projekte/clean-passkeys/' ), 'on a sub-page: link to the entry' );
+	same( '<div class="cm-limited-nav"><p class="cm-limited-hint"><a href="/projekte/">See <span class="cm-limited-label">Projekte</span></a></p><a class="cb-lang" href="/en/projekte/" hreflang="en">EN</a></div>', clean_maintenance_filter_links( $html, $s, 'https://example.org/', '/projekte/clean-passkeys/' ), 'on a sub-page: link to the entry' );
 	same( '<div class="cm-limited-nav"><a class="cb-lang" href="/en/projekte/" hreflang="en">EN</a></div>', clean_maintenance_filter_links( $html, $s, 'https://example.org/', '/projekte/' ), 'on the entry itself: only the language switch' );
 	unset( $GLOBALS['cm_test_options']['trp_settings'] );
 } );
