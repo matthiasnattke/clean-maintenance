@@ -75,3 +75,5 @@ require dirname( __DIR__ ) . '/includes/core.php';
 require dirname( __DIR__ ) . '/includes/frontend.php';
 require dirname( __DIR__ ) . '/includes/links.php';
 require dirname( __DIR__ ) . '/includes/admin.php';
+if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return htmlspecialchars( (string) $u, ENT_QUOTES ); } }
+if ( ! function_exists( 'esc_html' ) ) { function esc_html( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES ); } }

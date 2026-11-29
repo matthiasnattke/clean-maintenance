@@ -437,7 +437,7 @@ msgstr "Bereich"
 msgid "Feed"
 msgstr "Feed"
 
-#: includes/admin.php:567 includes/frontend.php:434 includes/network.php:139
+#: includes/admin.php:567 includes/frontend.php:465 includes/network.php:139
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -495,29 +495,35 @@ msgstr "Wartungsseite öffnen"
 msgid "Edit the maintenance page"
 msgstr "Wartungsseite im Editor bearbeiten"
 
-#: includes/frontend.php:179
+#: includes/frontend.php:210
 msgid "This website is currently being updated. Please check back soon."
 msgstr "Diese Website wird gerade überarbeitet. Bitte schau bald wieder vorbei."
 
-#: includes/frontend.php:284
+#: includes/frontend.php:315
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: includes/frontend.php:418
+#: includes/frontend.php:449
 msgid "Maintenance mode active"
 msgstr "Wartungsmodus aktiv"
 
-#: includes/frontend.php:426
+#: includes/frontend.php:457
 msgid "Turn off maintenance mode"
 msgstr "Wartungsmodus ausschalten"
 
-#: includes/frontend.php:496 includes/network.php:452 includes/network.php:474 includes/widget.php:154
+#: includes/frontend.php:527 includes/network.php:452 includes/network.php:474 includes/widget.php:154
 msgid "You are not allowed to do this."
 msgstr "Keine Berechtigung."
 
-#: includes/frontend.php:601
+#: includes/frontend.php:632
 msgid "The REST API is only available to logged-in users."
 msgstr "Die REST-API ist nur für angemeldete Nutzer verfügbar."
+
+#. translators: %s: name of the page the link leads to, e.g. "Projects".
+#: includes/links.php:156
+#, php-format
+msgid "See %s"
+msgstr "%s ansehen"
 
 #: includes/network.php:45
 msgid "Overview"

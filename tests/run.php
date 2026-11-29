@@ -354,7 +354,13 @@ test( 'Links to excepted pages stay, links to blocked pages go', function () {
 	same( false, clean_maintenance_url_reachable( 'https://example.org/', $s, $h ), 'home page' );
 	same( false, clean_maintenance_url_reachable( '/about/', $s, $h ) );
 	same( false, clean_maintenance_url_reachable( '/projekte-alt/', $s, $h ), 'whole segments only' );
-	same( false, clean_maintenance_url_reachable( '/en/projekte/', $s, $h ), 'other language prefix is another page' );
+	same( false, clean_maintenance_url_reachable( '/en/projekte/', $s, $h ), 'without a translation plugin /en/ is just a path' );
+	$GLOBALS['cm_test_options']['trp_settings'] = array( 'url-slugs' => array( 'de_DE' => 'de', 'en_US' => 'en' ) );
+	same( true, clean_maintenance_url_reachable( '/en/projekte/', $s, $h ), 'translation of an open page' );
+	same( false, clean_maintenance_url_reachable( '/en/', $s, $h ), 'translated home page stays blocked' );
+	$_SERVER['REQUEST_URI'] = '/en/projekte/clean/';
+	same( true, clean_maintenance_excluded( $s ), 'the request itself' );
+	unset( $GLOBALS['cm_test_options']['trp_settings'] );
 	same( true, clean_maintenance_url_reachable( 'https://github.com/x', $s, $h ), 'other host' );
 	same( true, clean_maintenance_url_reachable( '#top', $s, $h ) );
 	same( true, clean_maintenance_url_reachable( 'mailto:a@example.org', $s, $h ) );
@@ -367,13 +373,22 @@ test( 'Option "hide" leaves out every link to the site', function () {
 	same( true, clean_maintenance_url_reachable( 'https://github.com/x', $s, 'https://example.org/' ) );
 } );
 
-test( 'Menu entries disappear, the logo becomes plain text', function () {
-	$s    = settings( array( 'exclude' => 'projekte' ) );
+test( 'Menu entries disappear, the logo becomes plain text, the language switch goes', function () {
+	$s    = settings( array( 'exclude' => "projekte\nkontakt" ) );
 	$html = '<a class="cb-logo" href="https://example.org/" rel="home"><svg></svg><span>Blog</span></a>'
-		. '<ul class="nav"><li><a href="https://example.org/" aria-current="page">Blog</a></li><li class="x"><a href="/projekte/">Projekte</a></li></ul>'
-		. '<a class="cb-lang" href="https://example.org/en/" hreflang="en">EN</a><a href="https://github.com/x">GitHub</a>';
-	$out  = clean_maintenance_filter_links( $html, $s, 'https://example.org/' );
-	same( '<span class="cb-logo"><svg></svg><span>Blog</span></span><ul class="nav"><li class="x"><a href="/projekte/">Projekte</a></li></ul><span class="cb-lang">EN</span><a href="https://github.com/x">GitHub</a>', $out );
+		. '<nav><ul class="nav"><li><a href="https://example.org/" aria-current="page">Blog</a></li><li class="x"><a href="/projekte/">Projekte</a></li><li><a href="/kontakt/">Kontakt</a></li></ul>'
+		. '<a class="cb-lang" href="https://example.org/en/" hreflang="en">EN</a></nav><a href="https://github.com/x">GitHub</a>';
+	$out  = clean_maintenance_filter_links( $html, $s, 'https://example.org/', '/projekte/' );
+	same( '<span class="cb-logo"><svg></svg><span>Blog</span></span><nav><ul class="nav"><li class="x"><a href="/projekte/">Projekte</a></li><li><a href="/kontakt/">Kontakt</a></li></ul></nav><a href="https://github.com/x">GitHub</a>', $out );
+} );
+
+test( 'A menu with a single entry left becomes a hint, the language switch stays', function () {
+	$GLOBALS['cm_test_options']['trp_settings'] = array( 'url-slugs' => array( 'de_DE' => 'de', 'en_US' => 'en' ) );
+	$s    = settings( array( 'exclude' => 'projekte' ) );
+	$html = '<nav aria-label="Menu"><ul><li><a href="/">Blog</a></li><li><a href="/projekte/">Projekte</a></li></ul><a class="cb-lang" href="/en/projekte/" hreflang="en">EN</a></nav>';
+	same( '<div class="cm-limited-nav"><p class="cm-limited-hint"><a href="/projekte/">See Projekte</a></p><a class="cb-lang" href="/en/projekte/" hreflang="en">EN</a></div>', clean_maintenance_filter_links( $html, $s, 'https://example.org/', '/projekte/clean-passkeys/' ), 'on a sub-page: link to the entry' );
+	same( '<div class="cm-limited-nav"><a class="cb-lang" href="/en/projekte/" hreflang="en">EN</a></div>', clean_maintenance_filter_links( $html, $s, 'https://example.org/', '/projekte/' ), 'on the entry itself: only the language switch' );
+	unset( $GLOBALS['cm_test_options']['trp_settings'] );
 } );
 
 echo "\nVersion\n";

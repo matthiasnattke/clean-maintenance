@@ -90,7 +90,38 @@ function clean_maintenance_request_path( $uri, $home_path ) {
 	if ( '/' !== $home && ( $path === $home || 0 === strpos( $path, $home . '/' ) ) ) {
 		$path = substr( $path, strlen( $home ) );
 	}
-	return '/' . ltrim( $path, '/' );
+	$path = '/' . ltrim( $path, '/' );
+	// A translation is the same page: "/en/projects/" counts as "/projects/".
+	foreach ( clean_maintenance_language_slugs() as $slug ) {
+		if ( $path === '/' . $slug || 0 === strpos( $path, '/' . $slug . '/' ) ) {
+			return '/' . ltrim( substr( $path, strlen( $slug ) + 1 ), '/' );
+		}
+	}
+	return $path;
+}
+
+/**
+ * Language prefixes of the site's translations (TranslatePress, Polylang), e.g. array( 'en' ),
+ * so an exception covers a page in every language.
+ *
+ * @return string[]
+ */
+function clean_maintenance_language_slugs() {
+	$slugs = array();
+	$trp   = get_option( 'trp_settings', array() );
+	if ( is_array( $trp ) && ! empty( $trp['url-slugs'] ) && is_array( $trp['url-slugs'] ) ) {
+		$slugs = array_values( $trp['url-slugs'] );
+	}
+	if ( function_exists( 'pll_languages_list' ) ) {
+		$slugs = array_merge( $slugs, (array) pll_languages_list( array( 'fields' => 'slug' ) ) );
+	}
+	/**
+	 * Language prefixes in URLs that an exception should look through.
+	 *
+	 * @param string[] $slugs E.g. array( 'en', 'fr' ).
+	 */
+	$slugs = (array) apply_filters( 'clean_maintenance_language_slugs', $slugs );
+	return array_values( array_unique( array_filter( array_map( 'strtolower', array_map( 'trim', array_map( 'strval', $slugs ) ) ), 'strlen' ) ) );
 }
 
 /**

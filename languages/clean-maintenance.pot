@@ -436,7 +436,7 @@ msgstr ""
 msgid "Feed"
 msgstr ""
 
-#: includes/admin.php:567 includes/frontend.php:434 includes/network.php:139
+#: includes/admin.php:567 includes/frontend.php:465 includes/network.php:139
 msgid "Settings"
 msgstr ""
 
@@ -494,28 +494,34 @@ msgstr ""
 msgid "Edit the maintenance page"
 msgstr ""
 
-#: includes/frontend.php:179
+#: includes/frontend.php:210
 msgid "This website is currently being updated. Please check back soon."
 msgstr ""
 
-#: includes/frontend.php:284
+#: includes/frontend.php:315
 msgid "Dashboard"
 msgstr ""
 
-#: includes/frontend.php:418
+#: includes/frontend.php:449
 msgid "Maintenance mode active"
 msgstr ""
 
-#: includes/frontend.php:426
+#: includes/frontend.php:457
 msgid "Turn off maintenance mode"
 msgstr ""
 
-#: includes/frontend.php:496 includes/network.php:452 includes/network.php:474 includes/widget.php:154
+#: includes/frontend.php:527 includes/network.php:452 includes/network.php:474 includes/widget.php:154
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/frontend.php:601
+#: includes/frontend.php:632
 msgid "The REST API is only available to logged-in users."
+msgstr ""
+
+#. translators: %s: name of the page the link leads to, e.g. "Projects".
+#: includes/links.php:156
+#, php-format
+msgid "See %s"
 msgstr ""
 
 #: includes/network.php:45

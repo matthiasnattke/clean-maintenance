@@ -76,7 +76,8 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 == Changelog ==
 
 = 0.8.0 =
-* New: on pages that stay open during maintenance, menu, logo and footer only keep links that can be opened (or, by choice, no links to the site at all). Classic menus and the header and footer of block themes are covered, including the theme's own blocks.
+* New: on pages that stay open during maintenance, menu, logo and footer only keep links that can be opened (or, by choice, no links to the site at all). A menu with a single entry left gives way to a short link to that entry; language switches stay when the translation is open. Classic menus and the header and footer of block themes are covered, including the theme's own blocks.
+* New: an exception covers the page in every language (TranslatePress, Polylang; filter clean_maintenance_language_slugs).
 * New: exceptions are a list – each entry has its own switch, a note and a remove button; switched-off entries stay without effect. Page suggestions while typing.
 
 = 0.7.6 =

@@ -99,16 +99,21 @@ function clean_maintenance_url_reachable( $url, $s = null, $home = '' ) {
 
 /**
  * Remove or unlink links that lead to blocked pages in a piece of HTML: a list entry that holds
- * nothing but such a link disappears, any other such link becomes plain text with its classes.
+ * nothing but such a link disappears, a language switch (hreflang) disappears, any other such
+ * link becomes plain text with its classes. A menu that keeps only one entry is no menu any
+ * more: it gives way to a short link to that entry – on that very page to nothing.
  *
- * @param string     $html HTML.
- * @param array|null $s    Settings.
- * @param string     $home Home URL of the site (for tests).
+ * @param string     $html    HTML.
+ * @param array|null $s       Settings.
+ * @param string     $home    Home URL of the site (for tests).
+ * @param string     $current Path of the current page (for tests).
  * @return string
  */
-function clean_maintenance_filter_links( $html, $s = null, $home = '' ) {
-	$s   = $s ? $s : clean_maintenance_settings();
-	$out = preg_replace_callback(
+function clean_maintenance_filter_links( $html, $s = null, $home = '', $current = null ) {
+	$s       = $s ? $s : clean_maintenance_settings();
+	$home    = $home ? $home : home_url( '/' );
+	$current = null !== $current ? $current : clean_maintenance_request_path( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/', (string) wp_parse_url( $home, PHP_URL_PATH ) );
+	$out     = preg_replace_callback(
 		'#<li\b[^>]*>((?:(?!<li\b|</li>).)*)</li>#is',
 		function ( $m ) use ( $s, $home ) {
 			if ( 1 === preg_match_all( '#<a\b[^>]*\bhref=(["\'])(.*?)\1#is', $m[1], $links ) && ! clean_maintenance_url_reachable( $links[2][0], $s, $home ) ) {
@@ -118,14 +123,37 @@ function clean_maintenance_filter_links( $html, $s = null, $home = '' ) {
 		},
 		(string) $html
 	);
-	return preg_replace_callback(
+	$out     = preg_replace_callback(
 		'#<a\b([^>]*)>(.*?)</a>#is',
 		function ( $m ) use ( $s, $home ) {
 			if ( ! preg_match( '#\bhref=(["\'])(.*?)\1#is', $m[1], $h ) || clean_maintenance_url_reachable( $h[2], $s, $home ) ) {
 				return $m[0];
 			}
+			if ( preg_match( '#\bhreflang=#i', $m[1] ) ) {
+				return ''; // A language switch to a blocked translation.
+			}
 			$attrs = preg_replace( '#\s(href|hreflang|rel|target|aria-current|data-[\w-]+)=(["\']).*?\2#is', '', $m[1] );
 			return '<span' . $attrs . '>' . $m[2] . '</span>';
+		},
+		(string) $out
+	);
+	// A menu (nav with a list) that keeps a single entry becomes a hint.
+	return preg_replace_callback(
+		'#<nav\b[^>]*>((?:(?!</nav>).)*)</nav>#is',
+		function ( $m ) use ( $home, $current ) {
+			if ( 1 !== preg_match_all( '#<li\b#i', $m[1] ) || ! preg_match( '#<a\b[^>]*\bhref=(["\'])(.*?)\1[^>]*>(.*?)</a>#is', $m[1], $a ) ) {
+				return $m[0];
+			}
+			// Language switches in the menu (to open translations) stay next to the hint.
+			preg_match_all( '#<a\\b[^>]*\\bhreflang=[^>]*>.*?</a>#is', $m[1], $langs );
+			$keep  = implode( '', $langs[0] );
+			$label = trim( wp_strip_all_tags( $a[3] ) );
+			$path  = clean_maintenance_request_path( (string) wp_parse_url( html_entity_decode( $a[2], ENT_QUOTES ), PHP_URL_PATH ), (string) wp_parse_url( $home, PHP_URL_PATH ) );
+			if ( rtrim( $path, '/' ) === rtrim( (string) $current, '/' ) || '' === $label ) {
+				return $keep ? '<div class="cm-limited-nav">' . $keep . '</div>' : '';
+			}
+			/* translators: %s: name of the page the link leads to, e.g. "Projects". */
+			return '<div class="cm-limited-nav"><p class="cm-limited-hint"><a href="' . esc_url( html_entity_decode( $a[2], ENT_QUOTES ) ) . '">' . esc_html( sprintf( __( 'See %s', 'clean-maintenance' ), $label ) ) . '</a></p>' . $keep . '</div>';
 		},
 		(string) $out
 	);
