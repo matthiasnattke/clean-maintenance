@@ -373,13 +373,13 @@ test( 'Option "hide" leaves out every link to the site', function () {
 	same( true, clean_maintenance_url_reachable( 'https://github.com/x', $s, 'https://example.org/' ) );
 } );
 
-test( 'Menu entries disappear, the logo becomes plain text, the language switch goes', function () {
+test( 'Menu entries disappear, the logo keeps leading home, the language switch goes', function () {
 	$s    = settings( array( 'exclude' => "projekte\nkontakt" ) );
 	$html = '<a class="cb-logo" href="https://example.org/" rel="home"><svg></svg><span>Blog</span></a>'
 		. '<nav><ul class="nav"><li><a href="https://example.org/" aria-current="page">Blog</a></li><li class="x"><a href="/projekte/">Projekte</a></li><li><a href="/kontakt/">Kontakt</a></li></ul>'
 		. '<a class="cb-lang" href="https://example.org/en/" hreflang="en">EN</a></nav><a href="https://github.com/x">GitHub</a>';
 	$out  = clean_maintenance_filter_links( $html, $s, 'https://example.org/', '/projekte/' );
-	same( '<span class="cb-logo"><svg></svg><span>Blog</span></span><nav><ul class="nav"><li class="x"><a href="/projekte/">Projekte</a></li><li><a href="/kontakt/">Kontakt</a></li></ul></nav><a href="https://github.com/x">GitHub</a>', $out );
+	same( '<a class="cb-logo" href="https://example.org/" rel="home"><svg></svg><span>Blog</span></a><nav><ul class="nav"><li class="x"><a href="/projekte/">Projekte</a></li><li><a href="/kontakt/">Kontakt</a></li></ul></nav><a href="https://github.com/x">GitHub</a>', $out );
 } );
 
 test( 'A menu with a single entry left becomes a hint, the language switch stays', function () {

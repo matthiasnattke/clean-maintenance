@@ -99,8 +99,8 @@ function clean_maintenance_url_reachable( $url, $s = null, $home = '' ) {
 
 /**
  * Remove or unlink links that lead to blocked pages in a piece of HTML: a list entry that holds
- * nothing but such a link disappears, a language switch (hreflang) disappears, any other such
- * link becomes plain text with its classes. A menu that keeps only one entry is no menu any
+ * nothing but such a link disappears, a language switch (hreflang) disappears, a single link to
+ * the home page (logo, site title) stays, any other such link becomes plain text with its classes. A menu that keeps only one entry is no menu any
  * more: it gives way to a short link to that entry – on that very page to nothing.
  *
  * @param string     $html    HTML.
@@ -128,6 +128,10 @@ function clean_maintenance_filter_links( $html, $s = null, $home = '', $current 
 		function ( $m ) use ( $s, $home ) {
 			if ( ! preg_match( '#\bhref=(["\'])(.*?)\1#is', $m[1], $h ) || clean_maintenance_url_reachable( $h[2], $s, $home ) ) {
 				return $m[0];
+			}
+			$path = clean_maintenance_request_path( (string) wp_parse_url( html_entity_decode( $h[2], ENT_QUOTES ), PHP_URL_PATH ), (string) wp_parse_url( $home, PHP_URL_PATH ) );
+			if ( '/' === $path && 'hide' !== ( $s['links'] ?? 'reachable' ) && ! preg_match( '#\bhreflang=#i', $m[1] ) ) {
+				return $m[0]; // Logo and site title keep leading home – to the maintenance page, which can point on.
 			}
 			if ( preg_match( '#\bhreflang=#i', $m[1] ) ) {
 				return ''; // A language switch to a blocked translation.
