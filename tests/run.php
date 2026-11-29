@@ -344,6 +344,38 @@ test( 'Short link rules are cleaned', function () {
 	same( array( 'during' => 'open', 'dead' => 'always' ), clean_maintenance_short_link_rules() );
 } );
 
+echo "\nLinks on open pages\n";
+
+test( 'Links to excepted pages stay, links to blocked pages go', function () {
+	$s = settings( array( 'exclude' => "feed\nprojekte # open\n203.0.113.7" ) );
+	$h = 'https://example.org/';
+	same( true, clean_maintenance_url_reachable( '/projekte/', $s, $h ) );
+	same( true, clean_maintenance_url_reachable( 'https://example.org/projekte/clean/', $s, $h ) );
+	same( false, clean_maintenance_url_reachable( 'https://example.org/', $s, $h ), 'home page' );
+	same( false, clean_maintenance_url_reachable( '/about/', $s, $h ) );
+	same( false, clean_maintenance_url_reachable( '/projekte-alt/', $s, $h ), 'whole segments only' );
+	same( false, clean_maintenance_url_reachable( '/en/projekte/', $s, $h ), 'other language prefix is another page' );
+	same( true, clean_maintenance_url_reachable( 'https://github.com/x', $s, $h ), 'other host' );
+	same( true, clean_maintenance_url_reachable( '#top', $s, $h ) );
+	same( true, clean_maintenance_url_reachable( 'mailto:a@example.org', $s, $h ) );
+	same( true, clean_maintenance_url_reachable( '/wp-login.php', $s, $h ) );
+} );
+
+test( 'Option "hide" leaves out every link to the site', function () {
+	$s = settings( array( 'exclude' => 'projekte', 'links' => 'hide' ) );
+	same( false, clean_maintenance_url_reachable( '/projekte/', $s, 'https://example.org/' ) );
+	same( true, clean_maintenance_url_reachable( 'https://github.com/x', $s, 'https://example.org/' ) );
+} );
+
+test( 'Menu entries disappear, the logo becomes plain text', function () {
+	$s    = settings( array( 'exclude' => 'projekte' ) );
+	$html = '<a class="cb-logo" href="https://example.org/" rel="home"><svg></svg><span>Blog</span></a>'
+		. '<ul class="nav"><li><a href="https://example.org/" aria-current="page">Blog</a></li><li class="x"><a href="/projekte/">Projekte</a></li></ul>'
+		. '<a class="cb-lang" href="https://example.org/en/" hreflang="en">EN</a><a href="https://github.com/x">GitHub</a>';
+	$out  = clean_maintenance_filter_links( $html, $s, 'https://example.org/' );
+	same( '<span class="cb-logo"><svg></svg><span>Blog</span></span><ul class="nav"><li class="x"><a href="/projekte/">Projekte</a></li></ul><span class="cb-lang">EN</span><a href="https://github.com/x">GitHub</a>', $out );
+} );
+
 echo "\nVersion\n";
 
 test( 'Version number matches everywhere', function () {

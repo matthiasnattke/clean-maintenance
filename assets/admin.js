@@ -61,6 +61,100 @@ jQuery( function ( $ ) {
 		}
 	} );
 
+	/* Exceptions as a list: one row per entry with switch, entry, note and delete. The textarea
+	   stays the stored value (one entry per line, "# note" at the end, "#- " = switched off), so
+	   older versions read it as before and it works without JavaScript. */
+	( function () {
+		var $t = $( '#cm-exclude' );
+		if ( ! $t.length ) {
+			return;
+		}
+		var $list = $( '<div class="cm-xlist" role="list"></div>' );
+		var $add = $( '<button type="button" class="button cm-x-add"></button>' ).text( l10n.xAdd || 'Add exception' );
+		$t.addClass( 'screen-reader-text' ).attr( 'aria-hidden', 'true' ).attr( 'tabindex', '-1' ).after( $list, $add );
+		$( 'label[for="cm-exclude"]' ).attr( 'for', '' );
+
+		function kind( v ) {
+			v = $.trim( v ).toLowerCase();
+			if ( ! v ) {
+				return '';
+			}
+			if ( 'feed' === v ) {
+				return l10n.xFeed || 'Feed';
+			}
+			if ( /^[0-9a-f:.]+\/\d+$/.test( v ) ) {
+				return l10n.xRange || 'Range';
+			}
+			if ( /^(\d{1,3}\.){3}\d{1,3}$/.test( v ) || ( v.indexOf( ':' ) > -1 && /^[0-9a-f:]+$/.test( v ) ) ) {
+				return l10n.xIp || 'IP address';
+			}
+			return l10n.xPage || 'Page';
+		}
+		function parse( line ) {
+			var on = true, m;
+			if ( /^#-\s*/.test( line ) ) {
+				on = false;
+				line = line.replace( /^#-\s*/, '' );
+			} else if ( /^\s*#/.test( line ) ) {
+				return { comment: line };
+			}
+			m = line.match( /^([^#]*?)\s*(?:#\s*(.*))?$/ );
+			return { on: on, rule: $.trim( m ? m[ 1 ] : line ), note: $.trim( m && m[ 2 ] ? m[ 2 ] : '' ) };
+		}
+		function row( e ) {
+			var $r = $( '<div class="cm-xrow" role="listitem"></div>' );
+			if ( e.comment !== undefined ) {
+				return $r.addClass( 'is-comment' ).data( 'comment', e.comment ).append( $( '<span class="cm-xcomment"></span>' ).text( e.comment ) );
+			}
+			var $sw = $( '<label class="cm-xswitch"><input type="checkbox"><span></span></label>' );
+			$sw.find( 'input' ).prop( 'checked', e.on ).attr( 'aria-label', l10n.xActive || 'Active' );
+			var $rule = $( '<input type="text" class="cm-xrule code" list="cm-exclude-pages">' ).val( e.rule ).attr( { placeholder: l10n.xRulePh || 'slug, IP address or range', 'aria-label': l10n.xRule || 'Exception' } );
+			var $kind = $( '<span class="cm-xkind"></span>' ).text( kind( e.rule ) );
+			var $note = $( '<input type="text" class="cm-xnote">' ).val( e.note ).attr( { placeholder: l10n.xNotePh || 'Note', 'aria-label': l10n.xNote || 'Note' } );
+			var $del = $( '<button type="button" class="button-link cm-xdel"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button>' ).attr( 'aria-label', l10n.xDelete || 'Remove' );
+			$r.toggleClass( 'is-off', ! e.on ).append( $sw, $rule, $kind, $note, $del );
+			return $r;
+		}
+		function draw() {
+			$list.empty();
+			$.each( String( $t.val() ).split( /\r?\n/ ), function ( i, line ) {
+				if ( $.trim( line ) ) {
+					$list.append( row( parse( line ) ) );
+				}
+			} );
+		}
+		function store() {
+			var lines = [];
+			$list.children().each( function () {
+				var $r = $( this );
+				if ( $r.hasClass( 'is-comment' ) ) {
+					lines.push( $r.data( 'comment' ) );
+					return;
+				}
+				var rule = $.trim( $r.find( '.cm-xrule' ).val() ).replace( /#/g, '' );
+				var note = $.trim( $r.find( '.cm-xnote' ).val() );
+				var on = $r.find( '.cm-xswitch input' ).prop( 'checked' );
+				$r.toggleClass( 'is-off', ! on ).find( '.cm-xkind' ).text( kind( rule ) );
+				if ( rule ) {
+					lines.push( ( on ? '' : '#- ' ) + rule + ( note ? ' # ' + note : '' ) );
+				}
+			} );
+			$t.val( lines.join( '\n' ) );
+		}
+		$list.on( 'input change', 'input', store );
+		$list.on( 'click', '.cm-xdel', function () {
+			$( this ).closest( '.cm-xrow' ).remove();
+			store();
+		} );
+		$add.on( 'click', function () {
+			var $r = row( { on: true, rule: '', note: '' } );
+			$list.append( $r );
+			$r.find( '.cm-xrule' ).trigger( 'focus' );
+		} );
+		$t.on( 'change', draw ); // e.g. "Add" next to "Your current address".
+		draw();
+	}() );
+
 	/* Copy the router link. */
 	$( '.cm-copy-btn' ).on( 'click', function () {
 		var $b = $( this );

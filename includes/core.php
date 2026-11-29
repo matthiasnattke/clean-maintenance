@@ -58,6 +58,7 @@ function clean_maintenance_defaults() {
 		'c_admin_link'    => 0,
 		'rest'            => 'maintenance', // REST API for visitors: off | maintenance | always.
 		'rest_allow'      => "oembed\npodlove\njetpack\nwpcom\nmy-jetpack\njetpack-boost\nkoko-analytics",
+		'links'           => 'reachable', // Header and footer on open pages: reachable | hide.
 	);
 }
 
