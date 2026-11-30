@@ -9,7 +9,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: clean-maintenance\n"
 
-#: includes/admin.php:14 includes/admin.php:15 includes/admin.php:265 includes/admin.php:271 includes/network.php:19 includes/network.php:20 includes/network.php:508 includes/widget.php:15
+#: includes/admin.php:14 includes/admin.php:15 includes/admin.php:266 includes/admin.php:272 includes/network.php:19 includes/network.php:20 includes/network.php:508 includes/widget.php:15
 msgid "Maintenance mode"
 msgstr "Wartungsmodus"
 
@@ -69,7 +69,7 @@ msgstr "Immer die Wartungsseite"
 msgid "Instead of every error page – also without maintenance mode."
 msgstr "Statt jeder Fehlerseite – auch ohne Wartungsmodus."
 
-#: includes/admin.php:85 includes/admin.php:261
+#: includes/admin.php:85 includes/admin.php:262
 msgid "Short links"
 msgstr "Kurzlinks"
 
@@ -81,381 +81,441 @@ msgstr "Wie Clean Short Links und der Wartungsmodus auf dieser Website zusammens
 msgid "A fallback of the short link and the default target of the short link settings always come first."
 msgstr "Ein Ersatzziel des Kurzlinks und das Standard-Ziel der Kurzlink-Einstellungen haben immer Vorrang."
 
-#: includes/admin.php:147
+#: includes/admin.php:148
 msgid "Please choose a start and/or end for the scheduled maintenance mode."
 msgstr "Für den zeitgesteuerten Wartungsmodus bitte Beginn und/oder Ende wählen."
 
-#: includes/admin.php:149
+#: includes/admin.php:150
 msgid "The end is before the start – please check."
 msgstr "Das Ende liegt vor dem Beginn – bitte prüfen."
 
 #. translators: %s: IP address of the current visitor.
-#: includes/admin.php:221
+#: includes/admin.php:222
 #, php-format
 msgid "Your current address: %s"
 msgstr "Deine aktuelle Adresse: %s"
 
 #. translators: %s: IP address of the current visitor.
-#: includes/admin.php:223
+#: includes/admin.php:224
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: includes/admin.php:225
+#: includes/admin.php:226
 msgid "Allowed network-wide"
 msgstr "Netzwerkweit freigegeben"
 
-#: includes/admin.php:254 includes/admin.php:304
+#: includes/admin.php:255 includes/admin.php:305
 msgid "Status"
 msgstr "Status"
 
-#: includes/admin.php:255 includes/admin.php:339
+#: includes/admin.php:256 includes/admin.php:340
 msgid "Appearance"
 msgstr "Erscheinungsbild"
 
-#: includes/admin.php:256 includes/admin.php:408
+#: includes/admin.php:257 includes/admin.php:409
 msgid "Access"
 msgstr "Zugang"
 
-#: includes/admin.php:257 includes/admin.php:451
+#: includes/admin.php:258 includes/admin.php:466
 msgid "Search engines & API"
 msgstr "Suchmaschinen & Schnittstellen"
 
-#: includes/admin.php:258 includes/admin.php:494
+#: includes/admin.php:259 includes/admin.php:509
 msgid "Comfort"
 msgstr "Komfort"
 
-#: includes/admin.php:275 includes/admin.php:503 includes/network.php:140 includes/network.php:140 includes/widget.php:143
+#: includes/admin.php:276 includes/admin.php:518 includes/network.php:140 includes/network.php:140 includes/widget.php:143
 msgid "Preview"
 msgstr "Vorschau"
 
-#: includes/admin.php:277
+#: includes/admin.php:278
 msgid "All sites"
 msgstr "Alle Websites"
 
-#: includes/admin.php:285
+#: includes/admin.php:286
 msgid "Sections"
 msgstr "Abschnitte"
 
 #. translators: %s: version number.
-#: includes/admin.php:293
+#: includes/admin.php:294
 #, php-format
 msgid "Version %s"
 msgstr "Version %s"
 
 #. translators: %s: version number.
-#: includes/admin.php:296
+#: includes/admin.php:297
 msgid "Project page"
 msgstr "Projektseite"
 
-#: includes/admin.php:305
+#: includes/admin.php:306
 msgid "When should visitors see the maintenance page?"
 msgstr "Wann sollen Besucher die Wartungsseite sehen?"
 
-#: includes/admin.php:307 includes/widget.php:110
+#: includes/admin.php:308 includes/widget.php:110
 msgid "Mode"
 msgstr "Modus"
 
-#: includes/admin.php:310 includes/core.php:191 includes/widget.php:96
+#: includes/admin.php:311 includes/core.php:192 includes/widget.php:96
 msgid "Off"
 msgstr "Aus"
 
-#: includes/admin.php:310
+#: includes/admin.php:311
 msgid "Visitors see the normal site."
 msgstr "Besucher sehen die normale Website."
 
-#: includes/admin.php:311 includes/core.php:188 includes/widget.php:97
+#: includes/admin.php:312 includes/core.php:189 includes/widget.php:97
 msgid "On"
 msgstr "Eingeschaltet"
 
-#: includes/admin.php:311
+#: includes/admin.php:312
 msgid "Right away, until you turn it off."
 msgstr "Sofort, bis du ihn ausschaltest."
 
-#: includes/admin.php:312 includes/widget.php:42 includes/widget.php:98
+#: includes/admin.php:313 includes/widget.php:42 includes/widget.php:98
 msgid "Scheduled"
 msgstr "Zeitgesteuert"
 
-#: includes/admin.php:312
+#: includes/admin.php:313
 msgid "Start and end from the calendar."
 msgstr "Beginn und Ende aus dem Kalender."
 
-#: includes/admin.php:326 includes/widget.php:116
+#: includes/admin.php:327 includes/widget.php:116
 msgid "Start"
 msgstr "Beginn"
 
-#: includes/admin.php:327 includes/widget.php:117
+#: includes/admin.php:328 includes/widget.php:117
 msgid "End"
 msgstr "Ende"
 
 #. translators: %s: time zone of the site, e.g. Europe/Berlin.
-#: includes/admin.php:332
+#: includes/admin.php:333
 #, php-format
 msgid "Time zone of the site (%s). Without a start the mode applies right away, without an end until you turn it off."
 msgstr "Zeitzone der Website (%s). Ohne Beginn gilt der Modus sofort, ohne Ende bis zum Ausschalten."
 
-#: includes/admin.php:340
+#: includes/admin.php:341
 msgid "What visitors see while you work."
 msgstr "Was Besucher sehen, während du arbeitest."
 
-#: includes/admin.php:342 includes/widget.php:121
+#: includes/admin.php:343 includes/widget.php:121
 msgid "Design"
 msgstr "Gestaltung"
 
-#: includes/admin.php:346 includes/widget.php:122
+#: includes/admin.php:347 includes/widget.php:122
 msgid "Page from WordPress"
 msgstr "Seite aus WordPress"
 
-#: includes/admin.php:347
+#: includes/admin.php:348
 msgid "In the style of your theme, edited like any other page."
 msgstr "Im Stil deines Themes, bearbeitet wie jede andere Seite."
 
-#: includes/admin.php:352 includes/widget.php:123
+#: includes/admin.php:353 includes/widget.php:123
 msgid "Classic"
 msgstr "Klassisch"
 
-#: includes/admin.php:353
+#: includes/admin.php:354
 msgid "Heading, text and background – independent of the theme."
 msgstr "Überschrift, Text und Hintergrund – unabhängig vom Theme."
 
-#: includes/admin.php:358 includes/widget.php:126
+#: includes/admin.php:359 includes/widget.php:126
 msgid "Maintenance page"
 msgstr "Wartungsseite"
 
-#: includes/admin.php:361 includes/widget.php:36 includes/widget.php:129
+#: includes/admin.php:362 includes/widget.php:36 includes/widget.php:129
 msgid "– simple notice with the site title –"
 msgstr "– einfacher Hinweis mit Name –"
 
-#: includes/admin.php:367
+#: includes/admin.php:368
 msgid "Edit page"
 msgstr "Seite bearbeiten"
 
-#: includes/admin.php:370
+#: includes/admin.php:371
 msgid "Shown everywhere without header and footer. Best create a page of its own as a draft or private – then it is not visible anywhere else."
 msgstr "Wird überall ohne Kopf- und Fußbereich angezeigt. Am besten eine eigene Seite als Entwurf oder privat anlegen – sie ist dann sonst nirgends sichtbar."
 
-#: includes/admin.php:374
+#: includes/admin.php:375
 msgid "Title in the browser tab"
 msgstr "Titel im Browser-Tab"
 
-#: includes/admin.php:377 includes/widget.php:137
+#: includes/admin.php:378 includes/widget.php:137
 msgid "Heading"
 msgstr "Überschrift"
 
-#: includes/admin.php:379 includes/admin.php:384
+#: includes/admin.php:380 includes/admin.php:385
 msgid "Colour"
 msgstr "Farbe"
 
-#: includes/admin.php:382 includes/widget.php:138
+#: includes/admin.php:383 includes/widget.php:138
 msgid "Text"
 msgstr "Text"
 
-#: includes/admin.php:386
+#: includes/admin.php:387
 msgid "HTML is allowed (paragraphs, links, emphasis)."
 msgstr "HTML ist erlaubt (Absätze, Links, Hervorhebungen)."
 
-#: includes/admin.php:387
+#: includes/admin.php:388
 msgid "Show a “Dashboard” link below the text"
 msgstr "Link „Dashboard“ unter dem Text anzeigen"
 
-#: includes/admin.php:391
+#: includes/admin.php:392
 msgid "Background"
 msgstr "Hintergrund"
 
-#: includes/admin.php:398
+#: includes/admin.php:399
 msgid "Choose image"
 msgstr "Bild wählen"
 
-#: includes/admin.php:399
+#: includes/admin.php:400
 msgid "Remove image"
 msgstr "Bild entfernen"
 
-#: includes/admin.php:401
+#: includes/admin.php:402
 msgid "The image fills the whole background; the colour lies beneath it or applies on its own."
 msgstr "Das Bild füllt den ganzen Hintergrund; die Farbe liegt darunter bzw. gilt allein."
 
-#: includes/admin.php:409
+#: includes/admin.php:410
 msgid "Who still gets in – and what stays reachable for everyone."
 msgstr "Wer trotzdem hineinkommt – und was für alle erreichbar bleibt."
 
-#: includes/admin.php:412
+#: includes/admin.php:413
 msgid "Roles with access to the site"
 msgstr "Rollen mit Zugang zur Website"
 
-#: includes/admin.php:418
+#: includes/admin.php:419
 msgid "Logged-in users with these roles see the normal site. Network administrators always have access."
 msgstr "Angemeldete Personen mit diesen Rollen sehen die normale Website. Netzwerk-Administratoren haben immer Zugang."
 
-#: includes/admin.php:422
+#: includes/admin.php:423
 msgid "Roles with access to the dashboard"
 msgstr "Rollen mit Zugang zur Verwaltung"
 
-#: includes/admin.php:433
+#: includes/admin.php:434
 msgid "During maintenance only administrators and these roles may use the dashboard; everyone else is redirected."
 msgstr "Während der Wartung dürfen nur Administratoren und diese Rollen in die Verwaltung; alle anderen werden umgeleitet."
 
-#: includes/admin.php:437
+#: includes/admin.php:438
 msgid "Redirect"
 msgstr "Weiterleitung"
 
-#: includes/admin.php:439
+#: includes/admin.php:440
 msgid "Where logged-in users without dashboard access are sent. Empty = home page."
 msgstr "Wohin Angemeldete ohne Zugang zur Verwaltung geleitet werden. Leer = Startseite."
 
-#: includes/admin.php:443
+#: includes/admin.php:444
 msgid "Exceptions"
 msgstr "Ausnahmen"
 
-#: includes/admin.php:445
-msgid "Exclude the feed, pages, archives, IP addresses or address ranges from maintenance mode. One slug, IP address or range (e.g. 192.168.178.0/24) per line; comments start with # and may follow at the end of a line."
-msgstr "Feed, Seiten, Archive, IP-Adressen oder Adressbereiche vom Wartungsmodus ausnehmen. Ein Slug, eine IP-Adresse oder ein Bereich (z. B. 192.168.178.0/24) pro Zeile; Kommentare beginnen mit # und dürfen am Zeilenende stehen."
+#: includes/admin.php:446
+msgid "Exclude the feed, pages, archives, IP addresses or address ranges from maintenance mode. One page, IP address or range (e.g. 192.168.178.0/24) per entry. Switched-off entries stay in the list without effect."
+msgstr "Feed, Seiten, Archive, IP-Adressen oder Adressbereiche vom Wartungsmodus ausnehmen. Eine Seite, IP-Adresse oder ein Bereich (z. B. 192.168.178.0/24) pro Eintrag. Ausgeschaltete Einträge bleiben in der Liste, wirken aber nicht."
 
-#: includes/admin.php:452
+#: includes/admin.php:456
+msgid "Links on open pages"
+msgstr "Links auf freigegebenen Seiten"
+
+#: includes/admin.php:458
+msgid "Show only links that can be opened"
+msgstr "Nur Links zeigen, die sich öffnen lassen"
+
+#: includes/admin.php:459
+msgid "Hide all links to this site"
+msgstr "Alle Links zu dieser Website ausblenden"
+
+#: includes/admin.php:461
+msgid "Visitors who reach an excepted page see menu, logo and footer without links that would only lead to the maintenance page. Logged-in users, the access pass and allowed networks see everything."
+msgstr "Wer eine freigegebene Seite erreicht, sieht Menü, Logo und Fußbereich ohne Links, die nur zur Wartungsseite führen würden. Angemeldete, der Zugangspass und erlaubte Netze sehen alles."
+
+#: includes/admin.php:467
 msgid "How search engines and other programs are treated."
 msgstr "Wie Suchmaschinen und andere Programme behandelt werden."
 
-#: includes/admin.php:455
+#: includes/admin.php:470
 msgid "Bots see the normal site"
 msgstr "Bots sehen die normale Website"
 
-#: includes/admin.php:455
+#: includes/admin.php:470
 msgid "Only search engines whose address really belongs to them (checked by DNS) – a faked user agent does not help. Otherwise search engines also get the maintenance page with status 503 (temporary), which protects your ranking."
 msgstr "Nur Suchmaschinen, deren Adresse wirklich zu ihnen gehört (per DNS geprüft) – ein gefälschter User-Agent hilft nicht. Sonst bekommen auch Suchmaschinen die Wartungsseite mit Status 503 (vorübergehend), was das Ranking schont."
 
-#: includes/admin.php:459
+#: includes/admin.php:474
 msgid "Robots meta tag"
 msgstr "Robots-Meta-Tag"
 
-#: includes/admin.php:464
+#: includes/admin.php:479
 msgid "Instruction for search engines on the maintenance page."
 msgstr "Angabe für Suchmaschinen auf der Wartungsseite."
 
-#: includes/admin.php:468
+#: includes/admin.php:483
 msgid "REST API for visitors"
 msgstr "REST-API für Besucher"
 
-#: includes/admin.php:472
+#: includes/admin.php:487
 msgid "Open"
 msgstr "Offen"
 
-#: includes/admin.php:473
+#: includes/admin.php:488
 msgid "Locked during maintenance"
 msgstr "Während der Wartung gesperrt"
 
-#: includes/admin.php:474
+#: includes/admin.php:489
 msgid "Always locked"
 msgstr "Immer gesperrt"
 
-#: includes/admin.php:481
+#: includes/admin.php:496
 msgid "Locked requests without login get “401”. Logged-in users, the block editor and Jetpack keep working. The REST API hints in the page head are removed as well."
 msgstr "Gesperrte Aufrufe ohne Anmeldung bekommen „401“. Angemeldete Nutzer, der Block-Editor und Jetpack funktionieren weiter. Die Hinweise auf die REST-API im Seitenkopf werden dann ebenfalls entfernt."
 
-#: includes/admin.php:482
+#: includes/admin.php:497
 msgid "Still public (one namespace per line, e.g. oembed or podlove; comments with #):"
 msgstr "Trotzdem öffentlich erreichbar (ein Namensraum pro Zeile, z. B. oembed oder podlove; Kommentare mit #):"
 
-#: includes/admin.php:495
+#: includes/admin.php:510
 msgid "Small helpers in the dashboard."
 msgstr "Kleine Helfer in der Verwaltung."
 
-#: includes/admin.php:497
+#: includes/admin.php:512
 msgid "Notice"
 msgstr "Hinweis"
 
-#: includes/admin.php:497
+#: includes/admin.php:512
 msgid "Red “Maintenance mode active” notice in the admin bar, with a switch to turn it off"
 msgstr "Roter Hinweis „Wartungsmodus aktiv“ in der Adminleiste, mit Schalter zum Ausschalten"
 
-#: includes/admin.php:502
+#: includes/admin.php:517
 msgid "Save settings"
 msgstr "Einstellungen speichern"
 
-#: includes/admin.php:531
+#: includes/admin.php:546
 msgid "Choose background image"
 msgstr "Hintergrundbild wählen"
 
-#: includes/admin.php:532
+#: includes/admin.php:547
 msgid "Use image"
 msgstr "Übernehmen"
 
-#: includes/admin.php:541 includes/frontend.php:434 includes/network.php:139
+#: includes/admin.php:548
+msgid "Add exception"
+msgstr "Ausnahme hinzufügen"
+
+#: includes/admin.php:549
+msgid "Active"
+msgstr "Aktiv"
+
+#: includes/admin.php:550
+msgid "Exception"
+msgstr "Ausnahme"
+
+#: includes/admin.php:551
+msgid "Page, IP address or range"
+msgstr "Seite, IP-Adresse oder Bereich"
+
+#: includes/admin.php:552
+msgid "Note"
+msgstr "Notiz"
+
+#: includes/admin.php:553
+msgid "Note (optional)"
+msgstr "Notiz (optional)"
+
+#: includes/admin.php:554
+msgid "Remove exception"
+msgstr "Ausnahme entfernen"
+
+#: includes/admin.php:555
+msgid "Page"
+msgstr "Seite"
+
+#: includes/admin.php:556
+msgid "IP address"
+msgstr "IP-Adresse"
+
+#: includes/admin.php:557
+msgid "Range"
+msgstr "Bereich"
+
+#: includes/admin.php:558
+msgid "Feed"
+msgstr "Feed"
+
+#: includes/admin.php:567 includes/frontend.php:465 includes/network.php:139
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: includes/core.php:198
+#: includes/core.php:199
 msgid "Active (scheduled)"
 msgstr "Aktiv (geplant)"
 
-#: includes/core.php:199
+#: includes/core.php:200
 msgid "Period ended"
 msgstr "Zeitraum vorbei"
 
-#: includes/core.php:200 includes/network.php:182 includes/network.php:199 includes/network.php:533
+#: includes/core.php:201 includes/network.php:182 includes/network.php:199 includes/network.php:533
 msgid "Planned"
 msgstr "Geplant"
 
 #. translators: 1: start date and time, 2: end date and time.
-#: includes/core.php:206
+#: includes/core.php:207
 #, php-format
 msgid "from %1$s to %2$s"
 msgstr "ab %1$s bis %2$s"
 
 #. translators: %s: start date and time.
-#: includes/core.php:209
+#: includes/core.php:210
 #, php-format
 msgid "from %s"
 msgstr "ab %s"
 
 #. translators: %s: end date and time.
-#: includes/core.php:212
+#: includes/core.php:213
 #, php-format
 msgid "until %s"
 msgstr "bis %s"
 
-#: includes/core.php:792 includes/network.php:261 includes/widget.php:106
+#: includes/core.php:793 includes/network.php:261 includes/widget.php:106
 msgid "Saved."
 msgstr "Gespeichert."
 
-#: includes/core.php:793
+#: includes/core.php:794
 msgid "Could not be saved – please try again."
 msgstr "Konnte nicht gespeichert werden – bitte noch einmal versuchen."
 
-#: includes/core.php:806
+#: includes/core.php:807
 msgid "Classic design"
 msgstr "Klassische Gestaltung"
 
-#: includes/core.php:806 includes/core.php:809
+#: includes/core.php:807 includes/core.php:810
 msgid "simple notice"
 msgstr "einfacher Hinweis"
 
-#: includes/core.php:826
+#: includes/core.php:827
 msgid "Open the maintenance page"
 msgstr "Wartungsseite öffnen"
 
-#: includes/core.php:834
+#: includes/core.php:835
 msgid "Edit the maintenance page"
 msgstr "Wartungsseite im Editor bearbeiten"
 
-#: includes/frontend.php:179
+#: includes/frontend.php:210
 msgid "This website is currently being updated. Please check back soon."
 msgstr "Diese Website wird gerade überarbeitet. Bitte schau bald wieder vorbei."
 
-#: includes/frontend.php:284
+#: includes/frontend.php:315
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: includes/frontend.php:418
+#: includes/frontend.php:449
 msgid "Maintenance mode active"
 msgstr "Wartungsmodus aktiv"
 
-#: includes/frontend.php:426
+#: includes/frontend.php:457
 msgid "Turn off maintenance mode"
 msgstr "Wartungsmodus ausschalten"
 
-#: includes/frontend.php:496 includes/network.php:452 includes/network.php:474 includes/widget.php:154
+#: includes/frontend.php:527 includes/network.php:452 includes/network.php:474 includes/widget.php:154
 msgid "You are not allowed to do this."
 msgstr "Keine Berechtigung."
 
-#: includes/frontend.php:601
+#: includes/frontend.php:632
 msgid "The REST API is only available to logged-in users."
 msgstr "Die REST-API ist nur für angemeldete Nutzer verfügbar."
 

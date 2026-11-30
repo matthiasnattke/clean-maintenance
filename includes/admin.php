@@ -133,6 +133,7 @@ function clean_maintenance_sanitize( $in ) {
 	$rest                   = sanitize_key( $in['rest'] ?? 'maintenance' );
 	$out['rest']            = in_array( $rest, array( 'off', 'maintenance', 'always' ), true ) ? $rest : 'maintenance';
 	$out['rest_allow']      = sanitize_textarea_field( $in['rest_allow'] ?? '' );
+	$out['links']           = 'hide' === ( $in['links'] ?? '' ) ? 'hide' : 'reachable';
 	$out['design']          = 'classic' === ( $in['design'] ?? '' ) ? 'classic' : 'page';
 	$out['c_title']         = sanitize_text_field( $in['c_title'] ?? '' );
 	$out['c_heading']       = sanitize_text_field( $in['c_heading'] ?? '' );
@@ -442,8 +443,22 @@ function clean_maintenance_render_settings() {
 					<div class="cm-sub">
 						<label class="cm-field" for="cm-exclude"><span><?php esc_html_e( 'Exceptions', 'clean-maintenance' ); ?></span></label>
 						<textarea id="cm-exclude" name="<?php echo esc_attr( $n ); ?>[exclude]" rows="6" class="large-text code"><?php echo esc_textarea( $s['exclude'] ); ?></textarea>
-						<p class="cm-help"><?php esc_html_e( 'Exclude the feed, pages, archives, IP addresses or address ranges from maintenance mode. One slug, IP address or range (e.g. 192.168.178.0/24) per line; comments start with # and may follow at the end of a line.', 'clean-maintenance' ); ?></p>
+						<p class="cm-help"><?php esc_html_e( 'Exclude the feed, pages, archives, IP addresses or address ranges from maintenance mode. One page, IP address or range (e.g. 192.168.178.0/24) per entry. Switched-off entries stay in the list without effect.', 'clean-maintenance' ); ?></p>
+						<datalist id="cm-exclude-pages">
+							<?php foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $cm_page ) : ?>
+								<option value="<?php echo esc_attr( get_page_uri( $cm_page ) ); ?>"><?php echo esc_html( get_the_title( $cm_page ) ); ?></option>
+							<?php endforeach; ?>
+						</datalist>
 						<?php clean_maintenance_ip_hint( 'cm-exclude' ); ?>
+					</div>
+
+					<div class="cm-sub">
+						<label class="cm-field" for="cm-links"><span><?php esc_html_e( 'Links on open pages', 'clean-maintenance' ); ?></span></label>
+						<select id="cm-links" name="<?php echo esc_attr( $n ); ?>[links]">
+							<option value="reachable" <?php selected( $s['links'], 'reachable' ); ?>><?php esc_html_e( 'Show only links that can be opened', 'clean-maintenance' ); ?></option>
+							<option value="hide" <?php selected( $s['links'], 'hide' ); ?>><?php esc_html_e( 'Hide all links to this site', 'clean-maintenance' ); ?></option>
+						</select>
+						<p class="cm-help"><?php esc_html_e( 'Visitors who reach an excepted page see menu, logo and footer without links that would only lead to the maintenance page. Logged-in users, the access pass and allowed networks see everything.', 'clean-maintenance' ); ?></p>
 					</div>
 				</section>
 
@@ -530,6 +545,17 @@ add_action(
 			array(
 				'pickTitle'  => __( 'Choose background image', 'clean-maintenance' ),
 				'pickButton' => __( 'Use image', 'clean-maintenance' ),
+				'xAdd'       => __( 'Add exception', 'clean-maintenance' ),
+				'xActive'    => __( 'Active', 'clean-maintenance' ),
+				'xRule'      => __( 'Exception', 'clean-maintenance' ),
+				'xRulePh'    => __( 'Page, IP address or range', 'clean-maintenance' ),
+				'xNote'      => __( 'Note', 'clean-maintenance' ),
+				'xNotePh'    => __( 'Note (optional)', 'clean-maintenance' ),
+				'xDelete'    => __( 'Remove exception', 'clean-maintenance' ),
+				'xPage'      => __( 'Page', 'clean-maintenance' ),
+				'xIp'        => __( 'IP address', 'clean-maintenance' ),
+				'xRange'     => __( 'Range', 'clean-maintenance' ),
+				'xFeed'      => __( 'Feed', 'clean-maintenance' ),
 			)
 		);
 	}

@@ -4,7 +4,7 @@ Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.7.6
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,11 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 9. Network overview: all sites with state, period and maintenance page, switch one or many at once.
 
 == Changelog ==
+
+= 0.8.0 =
+* New: on pages that stay open during maintenance, menu, logo and footer only keep links that can be opened (or, by choice, no links to the site at all); the logo keeps leading to the home page, i.e. the maintenance page. A menu with a single entry left gives way to a single link to that entry; language switches stay when the translation is open. Classic menus and the header and footer of block themes are covered, including the theme's own blocks.
+* New: an exception covers the page in every language (TranslatePress, Polylang; filter clean_maintenance_language_slugs).
+* New: exceptions are a list – each entry has its own switch, a note and a remove button; switched-off entries stay without effect. Page suggestions while typing.
 
 = 0.7.6 =
 * Security: exceptions match whole path segments, never the query string – "?login" or "?feed" no longer open the site during maintenance. "wp-login" and "login" are no longer in the default exceptions.
