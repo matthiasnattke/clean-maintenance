@@ -25,6 +25,7 @@ function clean_maintenance_asset_ver( $file ) {
  */
 function clean_maintenance_load_textdomain() {
 	// Bundled German translation; once listed on WordPress.org, translate.wordpress.org takes over.
+	// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- The translations ship with the plugin (languages/); WordPress only loads them on its own for plugins from WordPress.org.
 	load_plugin_textdomain( 'clean-maintenance', false, dirname( plugin_basename( CLEAN_MAINTENANCE_FILE ) ) . '/languages' );
 }
 add_action( 'init', 'clean_maintenance_load_textdomain' );
