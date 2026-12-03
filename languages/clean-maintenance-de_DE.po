@@ -155,7 +155,7 @@ msgstr "Wann sollen Besucher die Wartungsseite sehen?"
 msgid "Mode"
 msgstr "Modus"
 
-#: includes/admin.php:311 includes/core.php:192 includes/widget.php:96
+#: includes/admin.php:311 includes/core.php:193 includes/widget.php:96
 msgid "Off"
 msgstr "Aus"
 
@@ -163,7 +163,7 @@ msgstr "Aus"
 msgid "Visitors see the normal site."
 msgstr "Besucher sehen die normale Website."
 
-#: includes/admin.php:312 includes/core.php:189 includes/widget.php:97
+#: includes/admin.php:312 includes/core.php:190 includes/widget.php:97
 msgid "On"
 msgstr "Eingeschaltet"
 
@@ -441,57 +441,57 @@ msgstr "Feed"
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: includes/core.php:199
+#: includes/core.php:200
 msgid "Active (scheduled)"
 msgstr "Aktiv (geplant)"
 
-#: includes/core.php:200
+#: includes/core.php:201
 msgid "Period ended"
 msgstr "Zeitraum vorbei"
 
-#: includes/core.php:201 includes/network.php:182 includes/network.php:199 includes/network.php:533
+#: includes/core.php:202 includes/network.php:182 includes/network.php:199 includes/network.php:533
 msgid "Planned"
 msgstr "Geplant"
 
 #. translators: 1: start date and time, 2: end date and time.
-#: includes/core.php:207
+#: includes/core.php:208
 #, php-format
 msgid "from %1$s to %2$s"
 msgstr "ab %1$s bis %2$s"
 
 #. translators: %s: start date and time.
-#: includes/core.php:210
+#: includes/core.php:211
 #, php-format
 msgid "from %s"
 msgstr "ab %s"
 
 #. translators: %s: end date and time.
-#: includes/core.php:213
+#: includes/core.php:214
 #, php-format
 msgid "until %s"
 msgstr "bis %s"
 
-#: includes/core.php:793 includes/network.php:261 includes/widget.php:106
+#: includes/core.php:794 includes/network.php:261 includes/widget.php:106
 msgid "Saved."
 msgstr "Gespeichert."
 
-#: includes/core.php:794
+#: includes/core.php:795
 msgid "Could not be saved – please try again."
 msgstr "Konnte nicht gespeichert werden – bitte noch einmal versuchen."
 
-#: includes/core.php:807
+#: includes/core.php:808
 msgid "Classic design"
 msgstr "Klassische Gestaltung"
 
-#: includes/core.php:807 includes/core.php:810
+#: includes/core.php:808 includes/core.php:811
 msgid "simple notice"
 msgstr "einfacher Hinweis"
 
-#: includes/core.php:827
+#: includes/core.php:828
 msgid "Open the maintenance page"
 msgstr "Wartungsseite öffnen"
 
-#: includes/core.php:835
+#: includes/core.php:836
 msgid "Edit the maintenance page"
 msgstr "Wartungsseite im Editor bearbeiten"
 
