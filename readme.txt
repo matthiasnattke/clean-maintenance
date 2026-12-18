@@ -2,7 +2,7 @@
 Contributors: couchdev
 Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 0.9.0
 License: GPLv2 or later
