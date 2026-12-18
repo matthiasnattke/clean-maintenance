@@ -916,15 +916,15 @@ msgstr "Alle Websites sind erreichbar."
 msgid "Manage all sites →"
 msgstr "Alle Websites verwalten →"
 
-#: includes/search.php:225
+#: includes/search.php:224
 msgid "Search engines"
 msgstr "Suchmaschinen"
 
-#: includes/search.php:226
+#: includes/search.php:225
 msgid "Hide from search engines"
 msgstr "Vor Suchmaschinen verbergen"
 
-#: includes/search.php:227
+#: includes/search.php:226
 msgid "Not in the sitemap, and search engines are asked not to list it (noindex). The page itself stays open."
 msgstr "Nicht in der Sitemap, und Suchmaschinen werden gebeten, sie nicht aufzunehmen (noindex). Die Seite selbst bleibt erreichbar."
 

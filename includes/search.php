@@ -128,7 +128,6 @@ function clean_maintenance_sitemap_hidden_ids( $s = null ) {
 			'fields'           => 'ids',
 			'posts_per_page'   => 1000,
 			'no_found_rows'    => true,
-			'suppress_filters' => true,
 			'meta_key'         => CLEAN_MAINTENANCE_NOINDEX_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small list, only when a sitemap is built.
 			'meta_value'       => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		)

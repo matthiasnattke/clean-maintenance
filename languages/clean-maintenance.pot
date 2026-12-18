@@ -915,15 +915,15 @@ msgstr ""
 msgid "Manage all sites →"
 msgstr ""
 
-#: includes/search.php:225
+#: includes/search.php:224
 msgid "Search engines"
 msgstr ""
 
-#: includes/search.php:226
+#: includes/search.php:225
 msgid "Hide from search engines"
 msgstr ""
 
-#: includes/search.php:227
+#: includes/search.php:226
 msgid "Not in the sitemap, and search engines are asked not to list it (noindex). The page itself stays open."
 msgstr ""
 
