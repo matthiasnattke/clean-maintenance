@@ -231,5 +231,20 @@
 	"Page": "Seite",
 	"IP address": "IP-Adresse",
 	"Range": "Bereich",
-	"Feed": "Feed"
+	"Feed": "Feed",
+	"Search engines": "Suchmaschinen",
+	"Hide from search engines": "Vor Suchmaschinen verbergen",
+	"Not in the sitemap, and search engines are asked not to list it (noindex). The page itself stays open.": "Nicht in der Sitemap, und Suchmaschinen werden gebeten, sie nicht aufzunehmen (noindex). Die Seite selbst bleibt erreichbar.",
+	"Robots.txt & sitemap": "Robots.txt & Sitemap",
+	"Authors": "Autoren",
+	"What search engines find on this site – always, not only during maintenance.": "Was Suchmaschinen auf dieser Website finden – immer, nicht nur während der Wartung.",
+	"In the sitemap": "In der Sitemap",
+	"WordPress's own sitemap. Empty categories, drafts, private and password-protected pages are never in it; neither are pages switched to “Hide from search engines” in the editor.": "Die Sitemap von WordPress selbst. Leere Kategorien, Entwürfe, private und passwortgeschützte Seiten sind nie darin, ebenso wenig Seiten, die im Editor auf „Vor Suchmaschinen verbergen“ stehen.",
+	"The maintenance page (%s) is left out as well.": "Die Wartungsseite (%s) bleibt ebenfalls draußen.",
+	"Open sitemap": "Sitemap öffnen",
+	"Sitemap reachable during maintenance": "Sitemap während der Wartung erreichbar",
+	"Search engines can still read the sitemap while visitors see the maintenance page, like the robots.txt. Turn it off if the addresses should stay secret until the launch.": "Suchmaschinen können die Sitemap weiter lesen, während Besucher die Wartungsseite sehen – wie die robots.txt. Schalte es aus, wenn die Adressen bis zum Start geheim bleiben sollen.",
+	"Own rules for robots.txt": "Eigene Regeln für die robots.txt",
+	"Added below the lines WordPress writes. One rule per line (Field: value), comments with #. Other lines are dropped when saving.": "Kommen unter die Zeilen, die WordPress schreibt. Eine Regel pro Zeile (Feld: Wert), Kommentare mit #. Andere Zeilen fallen beim Speichern weg.",
+	"Open robots.txt": "robots.txt öffnen"
 }

@@ -332,7 +332,7 @@ function clean_maintenance_blocks_visitor( $s = null ) {
 	if ( ! clean_maintenance_is_active( $s ) || clean_maintenance_bypass( $s ) ) {
 		return false;
 	}
-	if ( is_robots() || clean_maintenance_excluded( $s ) ) {
+	if ( is_robots() || ( ! empty( $s['sitemap_open'] ) && clean_maintenance_is_sitemap() ) || clean_maintenance_excluded( $s ) ) {
 		return false;
 	}
 	return ! ( ! empty( $s['bypass_bots'] ) && clean_maintenance_is_bot() && clean_maintenance_verified_crawler( clean_maintenance_client_ip() ) );

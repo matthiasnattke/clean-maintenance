@@ -74,6 +74,9 @@ define( 'CLEAN_MAINTENANCE_FILE', dirname( __DIR__ ) . '/clean-maintenance.php' 
 require dirname( __DIR__ ) . '/includes/core.php';
 require dirname( __DIR__ ) . '/includes/frontend.php';
 require dirname( __DIR__ ) . '/includes/links.php';
+$GLOBALS['cm_test_query_vars'] = array();
+function get_query_var( $name, $default = '' ) { return $GLOBALS['cm_test_query_vars'][ $name ] ?? $default; }
+require dirname( __DIR__ ) . '/includes/search.php';
 require dirname( __DIR__ ) . '/includes/admin.php';
 if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return htmlspecialchars( (string) $u, ENT_QUOTES ); } }
 if ( ! function_exists( 'esc_html' ) ) { function esc_html( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES ); } }

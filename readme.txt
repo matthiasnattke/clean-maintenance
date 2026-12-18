@@ -4,7 +4,7 @@ Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ It does one thing and stays out of your way: no page builder, no contact forms, 
 * **Roles:** decide who still sees the site and who may use the dashboard; everyone else is redirected. Network administrators can never lock themselves out.
 * **REST API lock:** lock the REST API for visitors who are not logged in – always or only during maintenance – with a list of namespaces that stay public (for example oEmbed).
 * **Search engines:** HTTP 503 with Retry-After, optionally let bots through or send "noindex".
+* **Robots.txt & sitemap (always, not only during maintenance):** own rules below the lines WordPress writes into robots.txt; choose which post types, taxonomies and authors appear in WordPress's sitemap (tags, formats and authors are left out by default); the maintenance page is never in it; a "Hide from search engines" switch in the editor sets noindex and removes a post or page from the sitemap. The sitemap stays reachable during maintenance unless you turn that off.
 * **Small comforts:** a red "Maintenance mode active" notice in the admin bar with a switch to turn it off, and a preview of the maintenance page.
 * **Multisite:** every site has its own settings. The network admin shows all sites with their state, turns them on and off in bulk and adds a dashboard widget.
 * **Translation ready:** English and German included.
@@ -74,6 +75,11 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 9. Network overview: all sites with state, period and maintenance page, switch one or many at once.
 
 == Changelog ==
+
+= 0.9.0 =
+* New: robots.txt and sitemap. Own rules are added below the lines WordPress writes into robots.txt. Each site chooses which post types, taxonomies and authors appear in WordPress's sitemap; tags, post formats and authors are left out by default. The maintenance page is never in the sitemap.
+* New: "Hide from search engines" in the editor's sidebar – noindex on the page and out of the sitemap.
+* New: the sitemap stays reachable during maintenance, like robots.txt (can be turned off).
 
 = 0.8.0 =
 * New: on pages that stay open during maintenance, menu, logo and footer only keep links that can be opened (or, by choice, no links to the site at all); the logo keeps leading to the home page, i.e. the maintenance page. A menu with a single entry left gives way to a single link to that entry; language switches stay when the translation is open. Classic menus and the header and footer of block themes are covered, including the theme's own blocks.

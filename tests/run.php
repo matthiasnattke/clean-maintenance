@@ -391,6 +391,43 @@ test( 'A menu with a single entry left becomes a hint, the language switch stays
 	unset( $GLOBALS['cm_test_options']['trp_settings'] );
 } );
 
+echo "\nRobots.txt and sitemap\n";
+
+test( 'robots.txt: only rules and comments are kept, added below WordPress\'s lines', function () {
+	same( "User-agent: GPTBot\nDisallow: /\n# keep out", clean_maintenance_clean_robots_rules( "User-agent: GPTBot\r\n\nDisallow: /\nnonsense line\n<b>x</b>\n# keep out" ) );
+	$wp = "User-agent: *\nDisallow: /wp-admin/\n\nSitemap: https://example.org/wp-sitemap.xml\n";
+	same( $wp, clean_maintenance_robots_txt( $wp, settings() ), 'nothing added without own rules' );
+	same( rtrim( $wp ) . "\n\nUser-agent: GPTBot\nDisallow: /\n", clean_maintenance_robots_txt( $wp, settings( array( 'robots_extra' => "User-agent: GPTBot\nDisallow: /" ) ) ) );
+} );
+
+test( 'Sitemap: chosen parts are left out, unknown keys dropped', function () {
+	same( array( 'tax:post_tag', 'users', 'post:page' ), clean_maintenance_clean_sitemap_off( array( 'tax:post_tag', 'users', 'evil', 'post:page', 'users', 'tax:a b' ) ) );
+	$types = array( 'post' => 1, 'page' => 2, 'podcast' => 3 );
+	same( array( 'post' => 1, 'podcast' => 3 ), clean_maintenance_sitemap_filter( $types, 'post', settings( array( 'sitemap_off' => array( 'post:page', 'tax:post' ) ) ) ) );
+	same( array( 'category' => 1 ), clean_maintenance_sitemap_filter( array( 'category' => 1, 'post_tag' => 2, 'post_format' => 3 ), 'tax', settings() ), 'default: tags and formats out' );
+} );
+
+test( 'Sitemap settings: form, saved value and defaults', function () {
+	$form = clean_maintenance_sanitize( array( 'sitemap_all' => 'post:post,post:page,tax:category,tax:post_tag,users', 'sitemap_on' => array( 'post:post', 'tax:category', 'evil' ) ) );
+	same( array( 'post:page', 'tax:post_tag', 'users' ), $form['sitemap_off'], 'form' );
+	same( 0, $form['sitemap_open'], 'unticked in the form' );
+	$again = clean_maintenance_sanitize( array( 'sitemap_off' => array( 'post:page' ), 'mode' => 'on' ) );
+	same( array( 'post:page' ), $again['sitemap_off'], 'saved value passing through (network switch)' );
+	same( 1, $again['sitemap_open'], 'kept on when only the mode changes' );
+	$old = clean_maintenance_sanitize( array( 'mode' => 'off' ) );
+	same( array( 'tax:post_tag', 'tax:post_format', 'users' ), $old['sitemap_off'], 'defaults for sites saved before' );
+	same( "Disallow: /tmp/", clean_maintenance_sanitize( array( 'robots_extra' => "Disallow: /tmp/\n<script>" ) )['robots_extra'] );
+} );
+
+test( 'Sitemap requests are recognised (they stay reachable during maintenance)', function () {
+	same( false, clean_maintenance_is_sitemap() );
+	$GLOBALS['cm_test_query_vars'] = array( 'sitemap' => 'index' );
+	same( true, clean_maintenance_is_sitemap() );
+	$GLOBALS['cm_test_query_vars'] = array( 'sitemap-stylesheet' => 'sitemap' );
+	same( true, clean_maintenance_is_sitemap() );
+	$GLOBALS['cm_test_query_vars'] = array();
+} );
+
 echo "\nVersion\n";
 
 test( 'Version number matches everywhere', function () {

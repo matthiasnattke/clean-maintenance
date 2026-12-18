@@ -134,6 +134,19 @@ function clean_maintenance_sanitize( $in ) {
 	$out['rest']            = in_array( $rest, array( 'off', 'maintenance', 'always' ), true ) ? $rest : 'maintenance';
 	$out['rest_allow']      = sanitize_textarea_field( $in['rest_allow'] ?? '' );
 	$out['links']           = 'hide' === ( $in['links'] ?? '' ) ? 'hide' : 'reachable';
+	$out['robots_extra']    = clean_maintenance_clean_robots_rules( $in['robots_extra'] ?? '' );
+	// An unticked box sends nothing: only the form (which always sends sitemap_all) can switch it off.
+	$out['sitemap_open']    = isset( $in['sitemap_all'] ) ? ( empty( $in['sitemap_open'] ) ? 0 : 1 ) : ( empty( $in['sitemap_open'] ?? 1 ) ? 0 : 1 );
+	if ( isset( $in['sitemap_all'] ) ) {
+		// From the form: every part shown, of which the ticked ones stay in the sitemap.
+		$all                = clean_maintenance_clean_sitemap_off( explode( ',', (string) $in['sitemap_all'] ) );
+		$on                 = clean_maintenance_clean_sitemap_off( $in['sitemap_on'] ?? array() );
+		$out['sitemap_off'] = array_values( array_diff( $all, $on ) );
+	} elseif ( isset( $in['sitemap_off'] ) ) {
+		$out['sitemap_off'] = clean_maintenance_clean_sitemap_off( $in['sitemap_off'] ); // Saved value passing through again.
+	} else {
+		$out['sitemap_off'] = clean_maintenance_defaults()['sitemap_off'];
+	}
 	$out['design']          = 'classic' === ( $in['design'] ?? '' ) ? 'classic' : 'page';
 	$out['c_title']         = sanitize_text_field( $in['c_title'] ?? '' );
 	$out['c_heading']       = sanitize_text_field( $in['c_heading'] ?? '' );
@@ -230,6 +243,75 @@ function clean_maintenance_ip_hint( $target ) {
 }
 
 /**
+ * Parts of the sitemap the site can choose from, keyed like the setting sitemap_off.
+ *
+ * @return array<string,string> Key => label.
+ */
+function clean_maintenance_sitemap_parts() {
+	$parts = array();
+	foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
+		if ( 'attachment' !== $type->name ) {
+			$parts[ 'post:' . $type->name ] = $type->labels->name;
+		}
+	}
+	foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $tax ) {
+		$parts[ 'tax:' . $tax->name ] = $tax->labels->name;
+	}
+	$parts['users'] = __( 'Authors', 'clean-maintenance' );
+	return $parts;
+}
+
+/**
+ * Card "Robots.txt & sitemap" – applies always, not only during maintenance.
+ *
+ * @param array $s Settings.
+ */
+function clean_maintenance_index_card( array $s ) {
+	$n     = 'clean_maintenance';
+	$parts = clean_maintenance_sitemap_parts();
+	$off   = clean_maintenance_clean_sitemap_off( $s['sitemap_off'] );
+	$page  = (int) $s['page'] ? get_post( (int) $s['page'] ) : null;
+	?>
+	<section class="cm-card" id="cm-sec-index">
+		<h2><?php echo clean_maintenance_icon( 'page' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php esc_html_e( 'Robots.txt & sitemap', 'clean-maintenance' ); ?></h2>
+		<p class="cm-lead"><?php esc_html_e( 'What search engines find on this site – always, not only during maintenance.', 'clean-maintenance' ); ?></p>
+
+		<fieldset class="cm-sub">
+			<legend class="cm-field"><span><?php esc_html_e( 'In the sitemap', 'clean-maintenance' ); ?></span></legend>
+			<input type="hidden" name="<?php echo esc_attr( $n ); ?>[sitemap_all]" value="<?php echo esc_attr( implode( ',', array_keys( $parts ) ) ); ?>">
+			<div class="cm-chips">
+				<?php foreach ( $parts as $key => $label ) : ?>
+					<label class="cm-chip"><input type="checkbox" name="<?php echo esc_attr( $n ); ?>[sitemap_on][]" value="<?php echo esc_attr( $key ); ?>" <?php checked( ! in_array( $key, $off, true ) ); ?>><span><?php echo esc_html( $label ); ?></span></label>
+				<?php endforeach; ?>
+			</div>
+			<p class="cm-help">
+				<?php
+				esc_html_e( 'WordPress\'s own sitemap. Empty categories, drafts, private and password-protected pages are never in it; neither are pages switched to “Hide from search engines” in the editor.', 'clean-maintenance' );
+				if ( $page ) {
+					echo ' ';
+					/* translators: %s: title of the maintenance page. */
+					echo esc_html( sprintf( __( 'The maintenance page (%s) is left out as well.', 'clean-maintenance' ), get_the_title( $page ) ) );
+				}
+				?>
+				<a href="<?php echo esc_url( home_url( '/wp-sitemap.xml' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open sitemap', 'clean-maintenance' ); ?></a>
+			</p>
+		</fieldset>
+
+		<div class="cm-sub">
+			<?php clean_maintenance_switch( 'sitemap_open', ! empty( $s['sitemap_open'] ), __( 'Sitemap reachable during maintenance', 'clean-maintenance' ), __( 'Search engines can still read the sitemap while visitors see the maintenance page, like the robots.txt. Turn it off if the addresses should stay secret until the launch.', 'clean-maintenance' ) ); ?>
+		</div>
+
+		<div class="cm-sub">
+			<label class="cm-field" for="cm-robots-extra"><span><?php esc_html_e( 'Own rules for robots.txt', 'clean-maintenance' ); ?></span></label>
+			<textarea id="cm-robots-extra" name="<?php echo esc_attr( $n ); ?>[robots_extra]" rows="4" class="large-text code" placeholder="User-agent: GPTBot&#10;Disallow: /"><?php echo esc_textarea( $s['robots_extra'] ); ?></textarea>
+			<p class="cm-help"><?php esc_html_e( 'Added below the lines WordPress writes. One rule per line (Field: value), comments with #. Other lines are dropped when saving.', 'clean-maintenance' ); ?>
+				<a href="<?php echo esc_url( home_url( '/robots.txt' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open robots.txt', 'clean-maintenance' ); ?></a></p>
+		</div>
+	</section>
+	<?php
+}
+
+/**
  * Render the settings page.
  */
 function clean_maintenance_render_settings() {
@@ -258,8 +340,9 @@ function clean_maintenance_render_settings() {
 		'cm-sec-search'  => __( 'Search engines & API', 'clean-maintenance' ),
 		'cm-sec-comfort' => __( 'Comfort', 'clean-maintenance' ),
 	);
+	$sections = array_slice( $sections, 0, 4, true ) + array( 'cm-sec-index' => __( 'Robots.txt & sitemap', 'clean-maintenance' ) ) + $sections;
 	if ( clean_maintenance_short_links_active() ) {
-		$sections = array_slice( $sections, 0, 4, true ) + array( 'cm-sec-links' => __( 'Short links', 'clean-maintenance' ) ) + $sections;
+		$sections = array_slice( $sections, 0, 5, true ) + array( 'cm-sec-links' => __( 'Short links', 'clean-maintenance' ) ) + $sections;
 	}
 	?>
 	<div class="wrap cm-wrap">
@@ -498,6 +581,8 @@ function clean_maintenance_render_settings() {
 						<textarea id="cm-rest-allow" name="<?php echo esc_attr( $n ); ?>[rest_allow]" rows="4" class="large-text code"><?php echo esc_textarea( $s['rest_allow'] ); ?></textarea>
 					</fieldset>
 				</section>
+
+				<?php clean_maintenance_index_card( $s ); ?>
 
 				<?php
 				if ( clean_maintenance_short_links_active() ) {

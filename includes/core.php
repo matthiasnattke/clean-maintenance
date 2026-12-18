@@ -60,6 +60,9 @@ function clean_maintenance_defaults() {
 		'rest'            => 'maintenance', // REST API for visitors: off | maintenance | always.
 		'rest_allow'      => "oembed\npodlove\njetpack\nwpcom\nmy-jetpack\njetpack-boost\nkoko-analytics",
 		'links'           => 'reachable', // Header and footer on open pages: reachable | hide.
+		'robots_extra'    => '',       // Own rules added to robots.txt.
+		'sitemap_off'     => array( 'tax:post_tag', 'tax:post_format', 'users' ), // Parts left out of the sitemap.
+		'sitemap_open'    => 1,        // The sitemap stays reachable during maintenance.
 	);
 }
 
