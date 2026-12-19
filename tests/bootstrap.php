@@ -80,3 +80,5 @@ require dirname( __DIR__ ) . '/includes/search.php';
 require dirname( __DIR__ ) . '/includes/admin.php';
 if ( ! function_exists( 'esc_url' ) ) { function esc_url( $u ) { return htmlspecialchars( (string) $u, ENT_QUOTES ); } }
 if ( ! function_exists( 'esc_html' ) ) { function esc_html( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES ); } }
+function get_site_transient( $k ) { return $GLOBALS['cm_test_transients'][ $k ] ?? false; }
+function delete_site_transient( $k ) { $had = isset( $GLOBALS['cm_test_transients'][ $k ] ); unset( $GLOBALS['cm_test_transients'][ $k ] ); return $had; }

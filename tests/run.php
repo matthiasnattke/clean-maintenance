@@ -476,6 +476,19 @@ test( 'Sitemap requests are recognised (they stay reachable during maintenance)'
 	$GLOBALS['cm_test_query_vars'] = array();
 } );
 
+test( 'Single-use access link: once, on its host, only with a whole key', function () {
+	$key  = str_repeat( 'aB3x', 8 );
+	$name = 'clean_maintenance_once_' . hash( 'sha256', $key );
+	$GLOBALS['cm_test_transients'] = array( $name => array( 'host' => 'example.org' ) );
+	same( false, clean_maintenance_take_once( 'short', 'example.org' ) );
+	same( false, clean_maintenance_take_once( strrev( $key ), 'example.org' ) );
+	same( true, clean_maintenance_take_once( $key, 'Example.org' ) );
+	same( false, clean_maintenance_take_once( $key, 'example.org' ), 'second use' );
+	$GLOBALS['cm_test_transients'] = array( $name => array( 'host' => 'example.org' ) );
+	same( false, clean_maintenance_take_once( $key, 'other.example' ), 'other site' );
+	same( '', clean_maintenance_once_link( 'https://example.org/a/', 1 ), 'no multisite, no pass' );
+} );
+
 echo "\nVersion\n";
 
 test( 'Version number matches everywhere', function () {

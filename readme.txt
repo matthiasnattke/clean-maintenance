@@ -4,7 +4,7 @@ Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.9.1
+Stable tag: 0.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,9 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 9. Network overview: all sites with state, period and maintenance page, switch one or many at once.
 
 == Changelog ==
+
+= 0.10.0 =
+* New: clean_maintenance_once_link() gives one browser the access pass through a link that works once, within two minutes and only for network administrators. Clean Mobile Connect uses it so a paired phone can read posts during maintenance.
 
 = 0.9.1 =
 * Security: "let search engines through" only accepts addresses whose reverse name is a crawler name of the search engine the user agent names (Google, Bing, Apple, Yandex, Yahoo, Baidu, Petal) and resolves back to the same address. Cloud and hosting domains of the search engines no longer count; DuckDuckGo, Ecosia and Qwant cannot be verified by name and are left out.

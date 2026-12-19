@@ -795,6 +795,64 @@ add_action(
 	1
 );
 
+/**
+ * A link that gives one browser the pass and then opens an address – once, within two minutes.
+ * For other plugins that already know who is asking, e.g. Clean Mobile Connect for a paired phone.
+ * Unlike the access link it does not carry the secret.
+ *
+ * @param string $url  Address on the current site.
+ * @param int    $user User who asks; only those the maintenance page would let through when logged in.
+ * @return string '' when there is no multisite, the address is elsewhere or the user may not.
+ */
+function clean_maintenance_once_link( $url, $user ) {
+	$home = wp_parse_url( home_url( '/' ) );
+	$to   = wp_parse_url( (string) $url );
+	if ( ! is_multisite() || ! is_array( $to ) || empty( $to['host'] ) || strtolower( $to['host'] ) !== strtolower( (string) $home['host'] ) || 'https' !== ( $to['scheme'] ?? '' ) || isset( $to['user'] ) || isset( $to['port'] ) ) {
+		return '';
+	}
+	if ( ! $user || ! is_super_admin( $user ) ) {
+		return '';
+	}
+	$key = wp_generate_password( 32, false );
+	set_site_transient( 'clean_maintenance_once_' . hash( 'sha256', $key ), array( 'host' => strtolower( $to['host'] ) ), 2 * MINUTE_IN_SECONDS );
+	return add_query_arg( 'cm-once', $key, remove_query_arg( 'cm-once', $url ) );
+}
+
+/**
+ * Takes a link of clean_maintenance_once_link(): valid once and only on its host.
+ *
+ * @param string $key  Key from the address.
+ * @param string $host Host of the request.
+ * @return bool
+ */
+function clean_maintenance_take_once( $key, $host ) {
+	if ( ! preg_match( '/^[A-Za-z0-9]{32}\z/', $key ) ) {
+		return false;
+	}
+	$name = 'clean_maintenance_once_' . hash( 'sha256', $key );
+	$data = get_site_transient( $name );
+	// Only the request that deletes it may use it.
+	return is_array( $data ) && delete_site_transient( $name ) && strtolower( $host ) === ( $data['host'] ?? '' );
+}
+
+add_action(
+	'init',
+	function () {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- protected by the single-use key.
+		$key = isset( $_GET['cm-once'] ) ? sanitize_text_field( wp_unslash( $_GET['cm-once'] ) ) : '';
+		if ( '' === $key ) {
+			return;
+		}
+		if ( clean_maintenance_take_once( $key, (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
+			clean_maintenance_set_pass();
+		}
+		nocache_headers();
+		wp_safe_redirect( remove_query_arg( 'cm-once' ) );
+		exit;
+	},
+	1
+);
+
 // Network administrators: pass at login, and on every site they visit while logged in.
 add_action(
 	'wp_login',

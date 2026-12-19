@@ -522,27 +522,27 @@ msgstr "ab %s"
 msgid "until %s"
 msgstr "bis %s"
 
-#: includes/core.php:828 includes/network.php:261 includes/widget.php:106
+#: includes/core.php:886 includes/network.php:261 includes/widget.php:106
 msgid "Saved."
 msgstr "Gespeichert."
 
-#: includes/core.php:829
+#: includes/core.php:887
 msgid "Could not be saved – please try again."
 msgstr "Konnte nicht gespeichert werden – bitte noch einmal versuchen."
 
-#: includes/core.php:842
+#: includes/core.php:900
 msgid "Classic design"
 msgstr "Klassische Gestaltung"
 
-#: includes/core.php:842 includes/core.php:845
+#: includes/core.php:900 includes/core.php:903
 msgid "simple notice"
 msgstr "einfacher Hinweis"
 
-#: includes/core.php:862
+#: includes/core.php:920
 msgid "Open the maintenance page"
 msgstr "Wartungsseite öffnen"
 
-#: includes/core.php:870
+#: includes/core.php:928
 msgid "Edit the maintenance page"
 msgstr "Wartungsseite im Editor bearbeiten"
 
