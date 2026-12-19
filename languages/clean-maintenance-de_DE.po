@@ -488,7 +488,7 @@ msgstr "Bereich"
 msgid "Feed"
 msgstr "Feed"
 
-#: includes/admin.php:652 includes/frontend.php:465 includes/network.php:139
+#: includes/admin.php:652 includes/frontend.php:579 includes/network.php:139
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -522,51 +522,51 @@ msgstr "ab %s"
 msgid "until %s"
 msgstr "bis %s"
 
-#: includes/core.php:797 includes/network.php:261 includes/widget.php:106
+#: includes/core.php:828 includes/network.php:261 includes/widget.php:106
 msgid "Saved."
 msgstr "Gespeichert."
 
-#: includes/core.php:798
+#: includes/core.php:829
 msgid "Could not be saved – please try again."
 msgstr "Konnte nicht gespeichert werden – bitte noch einmal versuchen."
 
-#: includes/core.php:811
+#: includes/core.php:842
 msgid "Classic design"
 msgstr "Klassische Gestaltung"
 
-#: includes/core.php:811 includes/core.php:814
+#: includes/core.php:842 includes/core.php:845
 msgid "simple notice"
 msgstr "einfacher Hinweis"
 
-#: includes/core.php:831
+#: includes/core.php:862
 msgid "Open the maintenance page"
 msgstr "Wartungsseite öffnen"
 
-#: includes/core.php:839
+#: includes/core.php:870
 msgid "Edit the maintenance page"
 msgstr "Wartungsseite im Editor bearbeiten"
 
-#: includes/frontend.php:210
+#: includes/frontend.php:226
 msgid "This website is currently being updated. Please check back soon."
 msgstr "Diese Website wird gerade überarbeitet. Bitte schau bald wieder vorbei."
 
-#: includes/frontend.php:315
+#: includes/frontend.php:331
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: includes/frontend.php:449
+#: includes/frontend.php:563
 msgid "Maintenance mode active"
 msgstr "Wartungsmodus aktiv"
 
-#: includes/frontend.php:457
+#: includes/frontend.php:571
 msgid "Turn off maintenance mode"
 msgstr "Wartungsmodus ausschalten"
 
-#: includes/frontend.php:527 includes/network.php:452 includes/network.php:474 includes/widget.php:154
+#: includes/frontend.php:641 includes/network.php:452 includes/network.php:474 includes/widget.php:154
 msgid "You are not allowed to do this."
 msgstr "Keine Berechtigung."
 
-#: includes/frontend.php:632
+#: includes/frontend.php:746
 msgid "The REST API is only available to logged-in users."
 msgstr "Die REST-API ist nur für angemeldete Nutzer verfügbar."
 
