@@ -208,18 +208,19 @@ test( 'Router reports: only global prefixes and public IPv4 count', function () 
 	same( '', clean_maintenance_clean_v4( '100.64.12.1' ), 'carrier-grade NAT' );
 	same( '', clean_maintenance_clean_v4( '192.0.0.2' ), 'DS-Lite' );
 	same( '', clean_maintenance_clean_v4( '192.168.178.1' ), 'private' );
-	$home = array( 'prefix' => '2a00:aaaa:adc0:700::/56', 'v4' => '', 'time' => 1 );
+	$home = array( 'prefix' => '2a00:aaaa:adc0:700::/56', 'v4' => '', 'time' => time() );
 	same( true, clean_maintenance_home_matches( '2a00:aaaa:adc0:7e7::9', $home ), 'device at home' );
 	same( false, clean_maintenance_home_matches( '2a00:aaaa:ad80::60e', $home ), 'router internet side' );
 	same( false, clean_maintenance_home_matches( '8.8.4.4', $home ), 'no IPv4 reported' );
 } );
 
 test( 'Separate IPv4 and IPv6 calls of the router are merged', function () {
-	$r = clean_maintenance_merge_home_report( array(), '', '94.0.2.10', 1 );
-	$r = clean_maintenance_merge_home_report( $r, '2a00:aaaa:adc0:7e7::/64', '', 2 );
-	same( array( 'prefix' => '2a00:aaaa:adc0:7e7::/64', 'v4' => '94.0.2.10', 'time' => 2 ), $r );
+	$t = time();
+	$r = clean_maintenance_merge_home_report( array(), '', '94.0.2.10', $t );
+	$r = clean_maintenance_merge_home_report( $r, '2a00:aaaa:adc0:7e7::/64', '', $t + 1 );
+	same( array( 'prefix' => '2a00:aaaa:adc0:7e7::/64', 'v4' => '94.0.2.10', 'time' => $t + 1, 'prefix_time' => $t + 1, 'v4_time' => $t ), $r );
 	same( true, clean_maintenance_home_matches( '94.0.2.10', $r ), 'IPv4 still let through' );
-	$r = clean_maintenance_merge_home_report( $r, '', '94.0.2.11', 3 );
+	$r = clean_maintenance_merge_home_report( $r, '', '94.0.2.11', $t + 2 );
 	same( '94.0.2.11', $r['v4'], 'new IPv4 replaces the old one' );
 	same( '2a00:aaaa:adc0:7e7::/64', $r['prefix'], 'prefix kept' );
 } );
@@ -266,7 +267,54 @@ test( 'Public namespaces', function () {
 	same( false, clean_maintenance_rest_route_allowed( '/podlovex/v1', $allow ), 'only whole names or name-…' );
 } );
 
+test( 'A reported home address runs out when it is not reported again', function () {
+	$t   = 1000000;
+	$ttl = clean_maintenance_home_ttl();
+	$r   = clean_maintenance_merge_home_report( array(), '', '94.0.2.10', $t );
+	same( true, clean_maintenance_home_matches( '94.0.2.10', $r, $t + $ttl ), 'still valid' );
+	same( false, clean_maintenance_home_matches( '94.0.2.10', $r, $t + $ttl + 1 ), 'expired' );
+	// The connection became IPv6-only: only prefix reports come in, the old IPv4 address runs out on its own.
+	$r = clean_maintenance_merge_home_report( $r, '2a00:aaaa:adc0:7e7::/64', '', $t + $ttl );
+	same( true, clean_maintenance_home_matches( '2a00:aaaa:adc0:7e7::5', $r, $t + $ttl + 5 ), 'the new prefix counts' );
+	same( false, clean_maintenance_home_matches( '94.0.2.10', $r, $t + $ttl + 5 ), 'the old IPv4 is gone' );
+	same( true, clean_maintenance_home_matches( '94.0.2.10', array( 'prefix' => '', 'v4' => '94.0.2.10', 'time' => $t ), $t + 60 ), 'older save with one time' );
+	same( false, clean_maintenance_home_matches( '94.0.2.10', array( 'prefix' => '', 'v4' => '94.0.2.10', 'time' => 0 ), $t ), 'never reported' );
+} );
+
+test( 'Crawlers are named by their search engine', function () {
+	same( 'google', clean_maintenance_crawler_family( 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' ) );
+	same( 'bing', clean_maintenance_crawler_family( 'Mozilla/5.0 (compatible; bingbot/2.0)' ) );
+	same( '', clean_maintenance_crawler_family( 'facebookexternalhit/1.1' ), 'link previews cannot be checked' );
+	same( '', clean_maintenance_crawler_family( 'Mozilla/5.0 evilbot' ), 'unknown robot' );
+	same( '', clean_maintenance_crawler_family( '' ) );
+	same( false, clean_maintenance_verified_crawler( '203.0.113.9', 'Mozilla/5.0 evilbot' ), 'no lookup for an unknown robot' );
+	same( '2a000db8000000aa/64', clean_maintenance_ip_bucket( '2a00:db8:0:aa:1:2:3:4' ), 'IPv6 by /64' );
+	same( clean_maintenance_ip_bucket( '2a00:db8:0:aa::1' ), clean_maintenance_ip_bucket( '2a00:db8:0:aa:ffff::2' ), 'same customer' );
+	same( 'cb0000/24', clean_maintenance_ip_bucket( '203.0.0.9' ), 'IPv4 by /24' );
+} );
+
 test( 'Crawler host names', function () {
+	same( true, clean_maintenance_crawler_host( 'crawl-66-249-66-1.googlebot.com', 'google' ) );
+	same( false, clean_maintenance_crawler_host( 'crawl-66-249-66-1.googlebot.com', 'bing' ), 'wrong search engine' );
+	same( true, clean_maintenance_crawler_host( 'google-proxy-66-249-84-1.google.com' ) );
+	same( false, clean_maintenance_crawler_host( 'host.example.google.com' ), 'google.com in general' );
+	same( false, clean_maintenance_crawler_host( '12-34-56-78.bc.googleusercontent.com' ), 'rented cloud machine' );
+	same( false, clean_maintenance_crawler_host( 'bot.duckduckgo.com' ) );
+	same( false, clean_maintenance_crawler_host( 'x.ecosia.org' ) );
+	same( true, clean_maintenance_crawler_host( 'baiduspider-1-2-3-4.crawl.baidu.com' ) );
+	same( false, clean_maintenance_crawler_host( 'www.baidu.com' ), 'only the crawler names' );
+	same( true, clean_maintenance_crawler_host( 'x.applebot.apple.com', 'apple' ) );
+	same( false, clean_maintenance_crawler_host( 'x.apple.com' ) );
+} );
+
+test( 'A query string cannot make an exception open other content', function () {
+	same( true, clean_maintenance_query_selects_content( '/kontakt/?page_id=12' ) );
+	same( true, clean_maintenance_query_selects_content( '/kontakt/?x=1&P=12' ) );
+	same( false, clean_maintenance_query_selects_content( '/kontakt/?utm_source=a' ) );
+	same( false, clean_maintenance_query_selects_content( '/kontakt/' ) );
+} );
+
+test( 'Crawler host names (basics)', function () {
 	same( true, clean_maintenance_crawler_host( 'crawl-66-249-66-1.googlebot.com' ) );
 	same( true, clean_maintenance_crawler_host( 'msnbot-157-55-39-1.search.msn.com' ) );
 	same( false, clean_maintenance_crawler_host( 'googlebot.com.evil.example' ) );

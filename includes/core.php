@@ -483,7 +483,7 @@ function clean_maintenance_network_allowed( $ip ) {
 /**
  * Last report of the router.
  *
- * @return array{prefix: string, v4: string, time: int}
+ * @return array{prefix: string, v4: string, time: int, prefix_time: int, v4_time: int}
  */
 function clean_maintenance_home_report() {
 	$o = is_multisite() ? get_site_option( 'clean_maintenance_home', array() ) : array();
@@ -492,6 +492,9 @@ function clean_maintenance_home_report() {
 		'prefix' => (string) ( $o['prefix'] ?? '' ),
 		'v4'     => (string) ( $o['v4'] ?? '' ),
 		'time'   => (int) ( $o['time'] ?? 0 ),
+		// When each value was last reported (older saves have one time for both).
+		'prefix_time' => (int) ( $o['prefix_time'] ?? $o['time'] ?? 0 ),
+		'v4_time'     => (int) ( $o['v4_time'] ?? $o['time'] ?? 0 ),
 	);
 }
 
@@ -561,19 +564,45 @@ function clean_maintenance_clean_v4( $value ) {
 }
 
 /**
- * Whether an address belongs to the reported home network.
+ * How long a reported address counts, in seconds: 30 days. The router reports whenever its
+ * addresses change; an address that is not reported again – the provider gave it to someone
+ * else, the connection changed to one without a public IPv4 address – stops opening
+ * the sites after that.
  *
- * @param string $ip   Client address.
- * @param array  $home Report (see clean_maintenance_home_report()).
- * @return bool
+ * @return int
  */
-function clean_maintenance_home_matches( $ip, $home ) {
-	return ( '' !== $home['prefix'] && clean_maintenance_ip_matches( $ip, $home['prefix'] ) )
-		|| ( '' !== $home['v4'] && $ip === $home['v4'] );
+function clean_maintenance_home_ttl() {
+	/**
+	 * How long a home address reported by the router stays valid.
+	 *
+	 * @param int $seconds Seconds, 30 days by default.
+	 */
+	return max( HOUR_IN_SECONDS, (int) apply_filters( 'clean_maintenance_home_ttl', 30 * DAY_IN_SECONDS ) );
 }
 
 /**
- * Merge a report into the previous one: empty values keep what an earlier call sent.
+ * Whether an address belongs to the reported home network – as long as the report is not
+ * older than clean_maintenance_home_ttl(). IPv4 and IPv6 prefix expire separately.
+ *
+ * @param string   $ip   Client address.
+ * @param array    $home Report (see clean_maintenance_home_report()).
+ * @param int|null $now  Current time (tests pass one).
+ * @return bool
+ */
+function clean_maintenance_home_matches( $ip, $home, $now = null ) {
+	$now = null === $now ? time() : (int) $now;
+	$ttl = clean_maintenance_home_ttl();
+	$fresh = function ( $key ) use ( $home, $now, $ttl ) {
+		$t = (int) ( $home[ $key . '_time' ] ?? $home['time'] ?? 0 );
+		return $t > 0 && $now - $t <= $ttl;
+	};
+	return ( '' !== $home['prefix'] && $fresh( 'prefix' ) && clean_maintenance_ip_matches( $ip, $home['prefix'] ) )
+		|| ( '' !== $home['v4'] && $fresh( 'v4' ) && $ip === $home['v4'] );
+}
+
+/**
+ * Merge a report into the previous one: empty values keep what an earlier call sent – with
+ * the time they were reported, so a value that is never sent again runs out.
  *
  * @param array  $old    Previous report.
  * @param string $prefix Reported IPv6 prefix or ''.
@@ -583,9 +612,11 @@ function clean_maintenance_home_matches( $ip, $home ) {
  */
 function clean_maintenance_merge_home_report( $old, $prefix, $v4, $time ) {
 	return array(
-		'prefix' => '' !== $prefix ? $prefix : (string) ( $old['prefix'] ?? '' ),
-		'v4'     => '' !== $v4 ? $v4 : (string) ( $old['v4'] ?? '' ),
-		'time'   => (int) $time,
+		'prefix'      => '' !== $prefix ? $prefix : (string) ( $old['prefix'] ?? '' ),
+		'v4'          => '' !== $v4 ? $v4 : (string) ( $old['v4'] ?? '' ),
+		'time'        => (int) $time,
+		'prefix_time' => '' !== $prefix ? (int) $time : (int) ( $old['prefix_time'] ?? $old['time'] ?? 0 ),
+		'v4_time'     => '' !== $v4 ? (int) $time : (int) ( $old['v4_time'] ?? $old['time'] ?? 0 ),
 	);
 }
 

@@ -69,11 +69,27 @@ function clean_maintenance_excluded( $s ) {
 			}
 			continue;
 		}
-		if ( clean_maintenance_path_matches( $path, $line ) ) {
+		if ( ! clean_maintenance_query_selects_content( $uri ) && clean_maintenance_path_matches( $path, $line ) ) {
 			return true;
 		}
 	}
 	return false;
+}
+
+/**
+ * Does the query string pick a post or page by itself (?p=, ?page_id=)? WordPress then shows
+ * that content whatever the path says, so a path exception must not open it.
+ *
+ * @param string $uri Request URI.
+ * @return bool
+ */
+function clean_maintenance_query_selects_content( $uri ) {
+	$query = (string) wp_parse_url( '/' . ltrim( (string) $uri, '/' ), PHP_URL_QUERY );
+	if ( '' === $query ) {
+		return false;
+	}
+	parse_str( $query, $vars );
+	return (bool) array_intersect( array_map( 'strtolower', array_keys( $vars ) ), array( 'p', 'page_id', 'attachment_id', 'pagename' ) );
 }
 
 /**
@@ -335,44 +351,142 @@ function clean_maintenance_blocks_visitor( $s = null ) {
 	if ( is_robots() || ( ! empty( $s['sitemap_open'] ) && clean_maintenance_is_sitemap() ) || clean_maintenance_excluded( $s ) ) {
 		return false;
 	}
-	return ! ( ! empty( $s['bypass_bots'] ) && clean_maintenance_is_bot() && clean_maintenance_verified_crawler( clean_maintenance_client_ip() ) );
+	return ! ( ! empty( $s['bypass_bots'] ) && clean_maintenance_is_bot() && clean_maintenance_verified_crawler( clean_maintenance_client_ip(), isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '' ) );
 }
 
 /**
- * Does an address really belong to a search engine? A user agent can be faked, so the name
- * of the address (reverse DNS) must end in a search engine's domain and resolve back to the
- * same address. The answer is kept for a day per address.
+ * Which search engine does a user agent claim to be? Only crawlers that can be checked by
+ * their address are known; everything else (link previews, other robots) gets no pass and
+ * costs no DNS lookup.
+ *
+ * @param string $ua User agent.
+ * @return string google, bing, apple, yandex, yahoo, baidu, petal or ''.
+ */
+function clean_maintenance_crawler_family( $ua ) {
+	$ua  = strtolower( (string) $ua );
+	$map = array(
+		'google' => 'googlebot|googleother|google-inspectiontool|adsbot-google|mediapartners-google|apis-google|storebot-google|feedfetcher-google|google-read-aloud',
+		'bing'   => 'bingbot|msnbot|adidxbot|bingpreview',
+		'apple'  => 'applebot',
+		'yandex' => 'yandex',
+		'yahoo'  => 'slurp',
+		'baidu'  => 'baiduspider',
+		'petal'  => 'petalbot',
+	);
+	foreach ( $map as $family => $pattern ) {
+		if ( 1 === preg_match( '/' . $pattern . '/', $ua ) ) {
+			return $family;
+		}
+	}
+	return '';
+}
+
+/**
+ * Bucket of an address for the "not verified" answers: the /64 of an IPv6 address (one
+ * customer), the /24 of an IPv4 address.
  *
  * @param string $ip Client address.
+ * @return string
+ */
+function clean_maintenance_ip_bucket( $ip ) {
+	$bin = @inet_pton( (string) $ip ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Invalid input just gives false.
+	if ( false === $bin ) {
+		return '';
+	}
+	return bin2hex( substr( $bin, 0, 16 === strlen( $bin ) ? 8 : 3 ) ) . ( 16 === strlen( $bin ) ? '/64' : '/24' );
+}
+
+/**
+ * May another reverse DNS lookup be made right now? A lookup blocks the PHP worker until
+ * the name server of the address answers, and every answer is remembered – so the number of
+ * new lookups is limited, and after a slow one there are none for a while.
+ *
  * @return bool
  */
-function clean_maintenance_verified_crawler( $ip ) {
-	if ( '' === $ip ) {
+function clean_maintenance_lookup_allowed() {
+	if ( get_site_transient( 'clean_maintenance_bot_slow' ) ) {
 		return false;
 	}
-	$key    = 'clean_maintenance_bot_' . md5( $ip );
-	$cached = get_site_transient( $key );
-	if ( false !== $cached ) {
-		return '1' === $cached;
+	$window = get_site_transient( 'clean_maintenance_bot_budget' );
+	$window = is_array( $window ) && isset( $window[0], $window[1] ) && time() - (int) $window[0] < MINUTE_IN_SECONDS ? $window : array( time(), 0 );
+	if ( (int) $window[1] >= 6 ) {
+		return false;
 	}
-	$ok   = false;
-	$host = strtolower( (string) gethostbyaddr( $ip ) );
-	if ( $host && $host !== $ip && clean_maintenance_crawler_host( $host ) ) {
+	set_site_transient( 'clean_maintenance_bot_budget', array( $window[0], (int) $window[1] + 1 ), MINUTE_IN_SECONDS );
+	return true;
+}
+
+/**
+ * Does an address really belong to the search engine the user agent claims? A user agent
+ * can be faked, so the name of the address (reverse DNS) must be a crawler name of that
+ * search engine and resolve back to the same address. A confirmed address is remembered
+ * for a day; "not verified" is remembered for an hour per customer address range, and when
+ * the limit of new lookups is used up, the answer is "not verified" without being kept.
+ *
+ * @param string $ip Client address.
+ * @param string $ua User agent.
+ * @return bool
+ */
+function clean_maintenance_verified_crawler( $ip, $ua = '' ) {
+	$family = clean_maintenance_crawler_family( $ua );
+	if ( '' === $ip || '' === $family ) {
+		return false;
+	}
+	$yes = 'clean_maintenance_bot_' . md5( $ip . '|' . $family );
+	$no  = 'clean_maintenance_nobot_' . md5( clean_maintenance_ip_bucket( $ip ) . '|' . $family );
+	if ( '1' === get_site_transient( $yes ) ) {
+		return true;
+	}
+	if ( false !== get_site_transient( $no ) || ! clean_maintenance_lookup_allowed() ) {
+		return false;
+	}
+	$start = microtime( true );
+	$ok    = false;
+	$host  = strtolower( (string) gethostbyaddr( $ip ) );
+	if ( $host && $host !== $ip && clean_maintenance_crawler_host( $host, $family ) ) {
 		$back = filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? clean_maintenance_resolve_v6( $host ) : (array) gethostbynamel( $host );
 		$ok   = in_array( inet_pton( $ip ), array_map( 'inet_pton', array_filter( $back ) ), true );
 	}
-	set_site_transient( $key, $ok ? '1' : '0', DAY_IN_SECONDS );
+	if ( microtime( true ) - $start > 3 ) {
+		set_site_transient( 'clean_maintenance_bot_slow', '1', 5 * MINUTE_IN_SECONDS );
+	}
+	if ( $ok ) {
+		set_site_transient( $yes, '1', DAY_IN_SECONDS );
+	} else {
+		set_site_transient( $no, '0', HOUR_IN_SECONDS );
+	}
 	return $ok;
 }
 
 /**
- * Is a host name one of the known search engine crawlers?
+ * Is a host name a crawler name of a search engine (reverse DNS)? Only the domains the
+ * search engines name for their crawlers count – not their cloud or hosting domains
+ * (googleusercontent.com, google.com in general), where anyone can rent a machine.
  *
- * @param string $host Host name from reverse DNS.
+ * @param string $host   Host name from reverse DNS.
+ * @param string $family One search engine (see clean_maintenance_crawler_family()), or '' for any.
  * @return bool
  */
-function clean_maintenance_crawler_host( $host ) {
-	return 1 === preg_match( '/\.(googlebot\.com|google\.com|googleusercontent\.com|search\.msn\.com|applebot\.apple\.com|yandex\.(ru|net|com)|crawl\.yahoo\.net|baidu\.(com|jp)|duckduckgo\.com|petalsearch\.com|qwant\.com|ecosia\.org)$/', strtolower( (string) $host ) );
+function clean_maintenance_crawler_host( $host, $family = '' ) {
+	$host     = strtolower( (string) $host );
+	$patterns = array(
+		'google' => '/(\.googlebot\.com|^(google-proxy|rate-limited-proxy)-[0-9a-z-]+\.google\.com)$/',
+		'bing'   => '/\.search\.msn\.com$/',
+		'apple'  => '/\.applebot\.apple\.com$/',
+		'yandex' => '/\.yandex\.(ru|net|com)$/',
+		'yahoo'  => '/\.crawl\.yahoo\.net$/',
+		'baidu'  => '/\.crawl\.baidu\.(com|jp)$/',
+		'petal'  => '/\.petalsearch\.com$/',
+	);
+	if ( '' !== $family ) {
+		return isset( $patterns[ $family ] ) && 1 === preg_match( $patterns[ $family ], $host );
+	}
+	foreach ( $patterns as $pattern ) {
+		if ( 1 === preg_match( $pattern, $host ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**

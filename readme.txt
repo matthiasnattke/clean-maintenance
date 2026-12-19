@@ -4,7 +4,7 @@ Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.9.0
+Stable tag: 0.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,12 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 9. Network overview: all sites with state, period and maintenance page, switch one or many at once.
 
 == Changelog ==
+
+= 0.9.1 =
+* Security: "let search engines through" only accepts addresses whose reverse name is a crawler name of the search engine the user agent names (Google, Bing, Apple, Yandex, Yahoo, Baidu, Petal) and resolves back to the same address. Cloud and hosting domains of the search engines no longer count; DuckDuckGo, Ecosia and Qwant cannot be verified by name and are left out.
+* Security: the check costs little: unknown robots cause no DNS lookup, new lookups are limited per minute and paused after a slow one, a confirmed crawler is remembered for a day and a failed check for an hour per address range (IPv6: per /64, IPv4: per /24).
+* Security: the home address reported by the router (IPv4 and IPv6 prefix, each on its own) counts for 30 days after the last report, so an address that is not reported any more no longer opens the sites. The time can be changed with the filter clean_maintenance_home_ttl.
+* Security: an exception for a page or path no longer applies when the address picks other content by itself (?p=, ?page_id=, ?attachment_id=, ?pagename=).
 
 = 0.9.0 =
 * New: robots.txt and sitemap. Own rules are added below the lines WordPress writes into robots.txt. Each site chooses which post types, taxonomies and authors appear in WordPress's sitemap; tags, post formats and authors are left out by default. The maintenance page is never in the sitemap.
