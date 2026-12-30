@@ -73,6 +73,7 @@ function wp_roles() {
 
 define( 'CLEAN_MAINTENANCE_FILE', dirname( __DIR__ ) . '/clean-maintenance.php' );
 require dirname( __DIR__ ) . '/includes/core.php';
+require dirname( __DIR__ ) . '/includes/plan.php';
 require dirname( __DIR__ ) . '/includes/frontend.php';
 require dirname( __DIR__ ) . '/includes/links.php';
 require dirname( __DIR__ ) . '/includes/areas.php';

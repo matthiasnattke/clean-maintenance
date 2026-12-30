@@ -534,6 +534,61 @@ test( 'Form values of the areas are checked', function () {
 	same( array( 'all', '' ), array( $out['scope'], $out['areas_before'] ) );
 } );
 
+echo "\nPlan\n";
+
+test( 'Steps are cleaned and sorted, only the first may start right away', function () {
+	$steps = clean_maintenance_clean_steps( array(
+		array( 'from' => '2027-01-01T00:00', 'kind' => 'areas', 'areas' => array( 'Shop/', '/', 'two words' ), 'before' => '2012-01-01', 'open' => array( 'x' ), 'page' => '5' ),
+		array( 'from' => '', 'kind' => 'closed', 'open' => array( 'impressum', '/', 'impressum' ), 'areas' => array( 'y' ), 'page' => 7 ),
+		array( 'from' => '2027-02-01T00:00', 'kind' => 'open', 'page' => 9 ),
+		array( 'from' => 'soon', 'kind' => 'nonsense' ),
+	) );
+	same( 3, count( $steps ) );
+	same( array( '', 'closed', array( '/impressum' ), array(), 7 ), array( $steps[0]['from'], $steps[0]['kind'], $steps[0]['open'], $steps[0]['areas'], $steps[0]['page'] ) );
+	same( array( array( '/shop', '/' ), '2012-01-01', array(), 5 ), array( $steps[1]['areas'], $steps[1]['before'], $steps[1]['open'], $steps[1]['page'] ) );
+	same( 0, $steps[2]['page'] );
+	$out = clean_maintenance_sanitize( array( 'mode' => 'plan', 'steps' => array( array( 'kind' => 'closed' ), array( 'kind' => 'open' ) ) ) );
+	same( array( 'plan', 1, array( 'steps' ) ), array( $out['mode'], count( $out['steps'] ), $GLOBALS['cm_test_settings_errors'] ) );
+	same( 'off', clean_maintenance_sanitize( array( 'mode' => 'plan' ) )['mode'] );
+} );
+
+test( 'The step of the moment is laid over the settings, with the next change', function () {
+	$s = settings( array(
+		'mode'    => 'plan',
+		'page'    => 3,
+		'exclude' => 'feed',
+		'steps'   => array(
+			array( 'from' => '', 'kind' => 'closed', 'open' => array( 'impressum' ), 'page' => 4 ),
+			array( 'from' => at( 3600 ), 'kind' => 'areas', 'areas' => array( '/' ), 'before' => '2012-01-01' ),
+			array( 'from' => at( 7200 ), 'kind' => 'open' ),
+		),
+	) );
+	$now = clean_maintenance_apply_plan( $s );
+	same( array( 'on', 'all', "feed\nimpressum", 4, 0 ), array( $now['mode'], $now['scope'], $now['exclude'], $now['page'], $now['plan_step'] ) );
+	same( clean_maintenance_ts( at( 3600 ) ), $now['plan_next'] );
+	same( true, clean_maintenance_is_active( $s ) );
+	$later = clean_maintenance_apply_plan( $s, time() + 3700 );
+	same( array( 'on', 'areas', '/', '2012-01-01', 3 ), array( $later['mode'], $later['scope'], $later['areas'], $later['areas_before'], $later['page'] ) );
+	same( null, clean_maintenance_closed_area( '/about', $later ) );
+	same( '/', clean_maintenance_closed_area( '/', $later )['path'] );
+	$end = clean_maintenance_apply_plan( $s, time() + 7300 );
+	same( array( 'off', 0 ), array( $end['mode'], $end['plan_next'] ) );
+	$before = clean_maintenance_apply_plan( settings( array( 'mode' => 'plan', 'steps' => array( array( 'from' => at( 600 ), 'kind' => 'closed' ) ) ) ) );
+	same( array( 'off', -1 ), array( $before['mode'], $before['plan_step'] ) );
+	same( 'planned', clean_maintenance_status( $before )[2] );
+} );
+
+test( 'Older settings become steps', function () {
+	$soon = at( 86400 );
+	$st   = clean_maintenance_steps_from_settings( settings( array( 'mode' => 'on', 'scope' => 'areas', 'areas' => "/ until " . str_replace( 'T', ' ', $soon ) . "\nshop", 'areas_before' => '2012-01-01' ) ) );
+	same( 2, count( $st ) );
+	same( array( '', array( '/', '/shop' ) ), array( $st[0]['from'], $st[0]['areas'] ) );
+	same( array( $soon, array( '/shop' ), '2012-01-01' ), array( $st[1]['from'], $st[1]['areas'], $st[1]['before'] ) );
+	$st = clean_maintenance_steps_from_settings( settings( array( 'mode' => 'scheduled', 'start' => at( 60 ), 'end' => at( 120 ) ) ) );
+	same( array( 'closed', 'open' ), array( $st[0]['kind'], $st[1]['kind'] ) );
+	same( array(), clean_maintenance_steps_from_settings( settings( array( 'mode' => 'off' ) ) ) );
+} );
+
 echo "\nVersion\n";
 
 test( 'Version number matches everywhere', function () {

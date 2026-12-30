@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/admin-plan.php';
+
 add_action(
 	'admin_menu',
 	function () {
@@ -115,7 +117,22 @@ function clean_maintenance_sanitize( $in ) {
 	$out         = array();
 	$roles       = array_keys( wp_roles()->get_names() );
 	$mode        = sanitize_key( $in['mode'] ?? 'off' );
-	$out['mode'] = in_array( $mode, array( 'off', 'on', 'scheduled' ), true ) ? $mode : 'off';
+	$out['mode'] = in_array( $mode, array( 'off', 'on', 'scheduled', 'plan' ), true ) ? $mode : 'off';
+	$raw_steps   = is_array( $in['steps'] ?? null ) ? array_values( $in['steps'] ) : array();
+	$no_time     = 0;
+	foreach ( $raw_steps as $k => $step ) {
+		if ( $k > 0 && is_array( $step ) && '' === (string) ( $step['from'] ?? '' ) ) {
+			++$no_time;
+			unset( $raw_steps[ $k ] ); // Only the first step may apply from now on.
+		}
+	}
+	$out['steps'] = clean_maintenance_clean_steps( $raw_steps );
+	if ( $no_time ) {
+		add_settings_error( 'clean_maintenance', 'steps', __( 'A step without a moment was left out – every step after the first needs a date and time.', 'clean-maintenance' ) );
+	}
+	if ( 'plan' === $out['mode'] && ! $out['steps'] ) {
+		$out['mode'] = 'off';
+	}
 	foreach ( array( 'start', 'end' ) as $k ) {
 		$v         = sanitize_text_field( $in[ $k ] ?? '' );
 		$out[ $k ] = preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $v ) ? $v : '';
@@ -321,7 +338,7 @@ function clean_maintenance_render_settings() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$s       = clean_maintenance_settings();
+	$s       = clean_maintenance_raw_settings(); // Stored values: the plan stays a plan.
 	$status  = clean_maintenance_status( $s );
 	$pages   = get_pages(
 		array(
@@ -387,68 +404,7 @@ function clean_maintenance_render_settings() {
 			<form method="post" action="options.php" class="cm-form">
 				<?php settings_fields( 'clean_maintenance' ); ?>
 
-				<section class="cm-card" id="cm-sec-status">
-					<h2><?php echo clean_maintenance_icon( 'power' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php esc_html_e( 'Status', 'clean-maintenance' ); ?></h2>
-					<p class="cm-lead"><?php esc_html_e( 'When should visitors see the maintenance page?', 'clean-maintenance' ); ?></p>
-					<fieldset class="cm-tiles cm-tiles-3">
-						<legend class="screen-reader-text"><?php esc_html_e( 'Mode', 'clean-maintenance' ); ?></legend>
-						<?php
-						$modes = array(
-							'off'       => array( 'power', __( 'Off', 'clean-maintenance' ), __( 'Visitors see the normal site.', 'clean-maintenance' ) ),
-							'on'        => array( 'cup', __( 'On', 'clean-maintenance' ), __( 'Right away, until you turn it off.', 'clean-maintenance' ) ),
-							'scheduled' => array( 'calendar', __( 'Scheduled', 'clean-maintenance' ), __( 'Start and end from the calendar.', 'clean-maintenance' ) ),
-						);
-						foreach ( $modes as $v => $m ) :
-							?>
-							<label class="cm-tile cm-tile-<?php echo esc_attr( $v ); ?>">
-								<input type="radio" name="<?php echo esc_attr( $n ); ?>[mode]" value="<?php echo esc_attr( $v ); ?>" <?php checked( $s['mode'], $v ); ?>>
-								<span class="cm-tile-ico"><?php echo clean_maintenance_icon( $m[0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-								<span class="cm-tile-title"><?php echo esc_html( $m[1] ); ?></span>
-								<span class="cm-tile-text"><?php echo esc_html( $m[2] ); ?></span>
-							</label>
-						<?php endforeach; ?>
-					</fieldset>
-					<fieldset class="cm-scope cm-sub">
-						<legend class="cm-field"><span><?php esc_html_e( 'What is closed?', 'clean-maintenance' ); ?></span></legend>
-						<div class="cm-tiles cm-tiles-2">
-							<?php
-							$scopes = array(
-								'all'   => array( 'cup', __( 'The whole site', 'clean-maintenance' ), __( 'Everything except the exceptions under “Access”.', 'clean-maintenance' ) ),
-								'areas' => array( 'key', __( 'Only certain areas', 'clean-maintenance' ), __( 'The site is open, only the areas below show the maintenance page.', 'clean-maintenance' ) ),
-							);
-							foreach ( $scopes as $v => $m ) :
-								?>
-								<label class="cm-tile">
-									<input type="radio" name="<?php echo esc_attr( $n ); ?>[scope]" value="<?php echo esc_attr( $v ); ?>" <?php checked( $s['scope'], $v ); ?>>
-									<span class="cm-tile-ico"><?php echo clean_maintenance_icon( $m[0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-									<span class="cm-tile-title"><?php echo esc_html( $m[1] ); ?></span>
-									<span class="cm-tile-text"><?php echo esc_html( $m[2] ); ?></span>
-								</label>
-							<?php endforeach; ?>
-						</div>
-					</fieldset>
-					<div class="cm-areas cm-sub">
-						<label class="cm-field" for="cm-areas"><span><?php esc_html_e( 'Closed areas', 'clean-maintenance' ); ?></span></label>
-						<textarea id="cm-areas" name="<?php echo esc_attr( $n ); ?>[areas]" rows="4" class="large-text code" placeholder="/ until 2027-01-01 00:00&#10;shop"><?php echo esc_textarea( $s['areas'] ); ?></textarea>
-						<p class="cm-help"><?php esc_html_e( 'One page or path per line, with everything below it; a single / is the front page. With “until 2027-01-01 00:00” behind it, the area opens by itself.', 'clean-maintenance' ); ?></p>
-					</div>
-					<div class="cm-areas cm-sub">
-						<label class="cm-field"><span><?php esc_html_e( 'Close posts published before', 'clean-maintenance' ); ?></span><input type="date" name="<?php echo esc_attr( $n ); ?>[areas_before]" value="<?php echo esc_attr( $s['areas_before'] ); ?>"></label>
-						<p class="cm-help"><?php esc_html_e( 'These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. A single older post opens when its address is in the exceptions under “Access”. Image files stay reachable at their own address.', 'clean-maintenance' ); ?></p>
-					</div>
-					<div class="cm-when cm-sub">
-						<div class="cm-row">
-							<label class="cm-field"><span><?php esc_html_e( 'Start', 'clean-maintenance' ); ?></span><input type="datetime-local" name="<?php echo esc_attr( $n ); ?>[start]" value="<?php echo esc_attr( $s['start'] ); ?>"></label>
-							<label class="cm-field"><span><?php esc_html_e( 'End', 'clean-maintenance' ); ?></span><input type="datetime-local" name="<?php echo esc_attr( $n ); ?>[end]" value="<?php echo esc_attr( $s['end'] ); ?>"></label>
-						</div>
-						<p class="cm-help">
-							<?php
-							/* translators: %s: time zone of the site, e.g. Europe/Berlin. */
-							echo esc_html( sprintf( __( 'Time zone of the site (%s). Without a start the mode applies right away, without an end until you turn it off.', 'clean-maintenance' ), wp_timezone_string() ) );
-							?>
-						</p>
-					</div>
-				</section>
+				<?php clean_maintenance_plan_card( clean_maintenance_raw_settings() ); ?>
 
 				<section class="cm-card" id="cm-sec-look">
 					<h2><?php echo clean_maintenance_icon( 'brush' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php esc_html_e( 'Appearance', 'clean-maintenance' ); ?></h2>

@@ -179,6 +179,7 @@ function clean_maintenance_send_headers( $s, $preview ) {
 		return;
 	}
 	$end    = 'scheduled' === $s['mode'] ? clean_maintenance_ts( $s['end'] ) : (int) ( $GLOBALS['clean_maintenance_until'] ?? 0 );
+	$end    = $end ? $end : (int) ( $s['plan_next'] ?? 0 ); // The next step of the plan.
 	$status = (int) ( $GLOBALS['clean_maintenance_status'] ?? 503 );
 	status_header( $status );
 	if ( 503 === $status ) {

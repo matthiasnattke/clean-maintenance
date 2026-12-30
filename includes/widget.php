@@ -71,7 +71,7 @@ function clean_maintenance_widget_pill() {
  * @param array $p Unslashed form data.
  */
 function clean_maintenance_widget_apply( array $p ) {
-	$s = clean_maintenance_settings();
+	$s = clean_maintenance_raw_settings(); // Stored values: the plan stays a plan.
 	foreach ( array( 'mode', 'start', 'end', 'design', 'page', 'c_heading', 'c_text' ) as $key ) {
 		if ( isset( $p[ $key ] ) ) {
 			$s[ $key ] = $p[ $key ];
@@ -84,7 +84,7 @@ function clean_maintenance_widget_apply( array $p ) {
  * The widget.
  */
 function clean_maintenance_site_widget() {
-	$s      = clean_maintenance_settings();
+	$s      = clean_maintenance_raw_settings();
 	$pages  = get_pages(
 		array(
 			'post_status' => array( 'publish', 'private', 'draft' ),
@@ -97,6 +97,12 @@ function clean_maintenance_site_widget() {
 		'on'        => __( 'On', 'clean-maintenance' ),
 		'scheduled' => __( 'Scheduled', 'clean-maintenance' ),
 	);
+	if ( 'plan' === $s['mode'] ) {
+		$modes = array(
+			'off'  => __( 'Off', 'clean-maintenance' ),
+			'plan' => __( 'Plan', 'clean-maintenance' ),
+		);
+	}
 	?>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cm-widget cm-site-widget">
 		<?php wp_nonce_field( 'clean_maintenance_widget' ); ?>

@@ -4,7 +4,7 @@ Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.11.1
+Stable tag: 0.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,12 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 9. Network overview: all sites with state, period and maintenance page, switch one or many at once.
 
 == Changelog ==
+
+= 0.12.0 =
+* New: a plan of steps instead of the single mode. Each step applies from a moment on – the whole site closed with a few pages open, the site open with a few areas closed, or everything open – and can show a maintenance page of its own.
+* New: “Right now” shows what is closed at this moment and what changes next.
+* Areas, pages that stay open and older posts are chosen from suggestions; start moments from a few quick choices.
+* Older settings are taken over as a plan the first time the page is opened.
 
 = 0.11.1 =
 * New: single older posts can be opened while the rest stays closed: put their address in the exceptions. They then also appear in lists, search, archives, feeds and the sitemap.

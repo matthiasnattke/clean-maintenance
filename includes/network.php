@@ -94,6 +94,7 @@ function clean_maintenance_network_rows() {
 			'status'   => $st,
 			'group'    => $st[0] ? 'active' : ( 'planned' === $st[2] ? 'planned' : 'open' ),
 			'mode'     => $s['mode'],
+			'plan'     => ! empty( $s['plan'] ),
 			'design'   => $s['design'],
 			'page'     => (int) $s['page'] ? get_the_title( (int) $s['page'] ) : '',
 			'settings' => admin_url( 'options-general.php?page=clean-maintenance' ),
@@ -539,7 +540,7 @@ function clean_maintenance_network_widget() {
 					<li class="cm-wrow cm-site-<?php echo esc_attr( $r['group'] ); ?>">
 						<span class="cm-dot" aria-hidden="true"></span>
 						<span class="cm-wsite"><a href="<?php echo esc_url( $r['settings'] ); ?>"><?php echo esc_html( $r['name'] ? $r['name'] : $r['host'] ); ?></a>
-						<small><?php echo esc_html( 'scheduled' === $r['mode'] ? $r['status'][1] : $r['host'] ); ?></small></span>
+						<small><?php echo esc_html( 'scheduled' === $r['mode'] || $r['plan'] ? $r['status'][1] : $r['host'] ); ?></small></span>
 						<?php if ( 'on' === $r['mode'] ) : ?>
 							<a class="button button-small cm-btn" href="<?php echo esc_url( clean_maintenance_toggle_url( $r['id'], 'off', 'dashboard' ) ); ?>" data-cm-site="<?php echo (int) $r['id']; ?>" data-cm-mode="off"><?php esc_html_e( 'Turn off', 'clean-maintenance' ); ?></a>
 						<?php endif; ?>

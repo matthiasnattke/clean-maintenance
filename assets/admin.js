@@ -14,14 +14,116 @@ jQuery( function ( $ ) {
 	}
 	paintSwatch( $( '#cm-bg-color' ).val() );
 
-	function syncWhen() {
-		var mode = $( 'input[name="clean_maintenance[mode]"]:checked' ).val();
-		$( '.cm-when' ).toggle( mode === 'scheduled' );
-		$( '.cm-scope' ).toggle( mode !== 'off' );
-		$( '.cm-areas' ).toggle( mode !== 'off' && $( 'input[name="clean_maintenance[scope]"]:checked' ).val() === 'areas' );
-	}
-	$( 'input[name="clean_maintenance[mode]"], input[name="clean_maintenance[scope]"]' ).on( 'change', syncWhen );
-	syncWhen();
+	/* The plan: steps from a moment on. Every step shows the panels of its kind; new steps come
+	   from a template, moments from the suggestion buttons. Works without JavaScript as plain fields. */
+	( function () {
+		var $plan = $( '.cm-plan' );
+		if ( ! $plan.length ) {
+			return;
+		}
+		var $list = $plan.find( '.cm-steps' );
+		var next = parseInt( $list.data( 'next' ), 10 ) || 0;
+
+		function syncMode() {
+			var on = $( 'input[name="clean_maintenance[mode]"]:checked' ).val() !== 'off';
+			$plan.toggleClass( 'is-off', ! on );
+		}
+		$( 'input[name="clean_maintenance[mode]"]' ).on( 'change', syncMode );
+		syncMode();
+
+		function syncStep( $step ) {
+			var kind = $step.find( '.cm-step-kind:checked' ).val() || 'open';
+			$step.removeClass( 'cm-kind-closed cm-kind-areas cm-kind-open' ).addClass( 'cm-kind-' + kind );
+			$step.find( '.cm-step-panel' ).each( function () {
+				var show = $( this ).hasClass( 'cm-for-' + kind );
+				$( this ).toggle( show ).find( 'input, select' ).prop( 'disabled', ! show );
+			} );
+		}
+		function syncAll() {
+			$list.children( '.cm-step' ).each( function ( i ) {
+				var $s = $( this );
+				var $from = $s.find( '.cm-step-from' );
+				$s.toggleClass( 'is-first', i === 0 ).toggleClass( 'is-now', i === 0 && ! $from.val() );
+				$s.find( '.cm-when-now' ).toggle( i === 0 );
+				$s.toggleClass( 'needs-time', i > 0 && ! $from.val() );
+				$from.prop( 'required', i > 0 );
+				syncStep( $s );
+			} );
+			$list.toggleClass( 'is-single', $list.children().length < 2 );
+		}
+
+		$list.on( 'change', '.cm-step-kind', function () {
+			syncStep( $( this ).closest( '.cm-step' ) );
+		} );
+		$list.on( 'click', '.cm-when-chip', function () {
+			var $s = $( this ).closest( '.cm-step' );
+			$s.find( '.cm-step-from' ).val( String( $( this ).data( 'when' ) || '' ) ).trigger( 'change' );
+		} );
+		$list.on( 'change input', '.cm-step-from', syncAll );
+		$list.on( 'click', '.cm-step-remove', function () {
+			if ( $list.children().length > 1 ) {
+				$( this ).closest( '.cm-step' ).remove();
+				syncAll();
+			}
+		} );
+
+		function addPath( $wrap ) {
+			var $in = $wrap.find( '.cm-path-input' );
+			var v = $.trim( $in.val() ).replace( /^https?:\/\/[^/]+/, '' ).replace( /^\/+|\/+$/g, '' ).toLowerCase();
+			var path = v ? '/' + v : '';
+			if ( ! path || /\s/.test( path ) ) {
+				return;
+			}
+			var $hit = $wrap.find( 'input[type=checkbox]' ).filter( function () { return this.value === path; } );
+			if ( ! $hit.length ) {
+				var name = $wrap.closest( '.cm-path-chips' ).data( 'name' ).replace( /__i__/, $wrap.closest( '.cm-step' ).data( 'index' ) );
+				var $chip = $( '<label class="cm-chip"><input type="checkbox"><span></span></label>' );
+				$chip.attr( 'title', path ).find( 'input' ).attr( { name: name + '[]', value: path } );
+				$chip.find( 'span' ).text( path );
+				$wrap.closest( '.cm-path-chips' ).find( '.cm-path-add' ).before( $chip );
+				$hit = $chip.find( 'input' );
+			}
+			$hit.prop( 'checked', true );
+			$in.val( '' ).focus();
+		}
+		$list.on( 'click', '.cm-path-button', function () {
+			addPath( $( this ).closest( '.cm-path-chips' ) );
+		} );
+		$list.on( 'keydown', '.cm-path-input', function ( e ) {
+			if ( e.key === 'Enter' ) {
+				e.preventDefault();
+				addPath( $( this ).closest( '.cm-path-chips' ) );
+			}
+		} );
+
+		$plan.on( 'click', '.cm-add-step', function () {
+			var html = $( '#cm-step-template' ).html().replace( /__i__/g, String( next++ ) );
+			var $s = $( $.trim( html ) );
+			$s.find( '.cm-step-kind[value="' + $( this ).data( 'kind' ) + '"]' ).prop( 'checked', true );
+			// A sensible moment: the day after the last step, at midnight.
+			var last = $list.children( '.cm-step' ).last().find( '.cm-step-from' ).val();
+			var d = last ? new Date( last ) : new Date();
+			d.setDate( d.getDate() + 1 );
+			var pad = function ( x ) { return ( x < 10 ? '0' : '' ) + x; };
+			$s.find( '.cm-step-from' ).val( d.getFullYear() + '-' + pad( d.getMonth() + 1 ) + '-' + pad( d.getDate() ) + 'T00:00' );
+			$list.append( $s );
+			syncAll();
+			$s.find( '.cm-step-from' ).trigger( 'focus' );
+		} );
+
+		// Keep the list in time order when a moment changes, so it reads like the plan it is.
+		$( '.cm-form' ).on( 'submit', function () {
+			var rows = $list.children( '.cm-step' ).get();
+			rows.sort( function ( a, b ) {
+				var x = $( a ).find( '.cm-step-from' ).val() || '';
+				var y = $( b ).find( '.cm-step-from' ).val() || '';
+				return x < y ? -1 : ( x > y ? 1 : 0 );
+			} );
+			$list.append( rows );
+		} );
+
+		syncAll();
+	}() );
 
 	function syncDesign() {
 		var classic = $( 'input[name="clean_maintenance[design]"]:checked' ).val() === 'classic';

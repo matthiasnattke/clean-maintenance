@@ -37,7 +37,8 @@ add_action( 'init', 'clean_maintenance_load_textdomain' );
  */
 function clean_maintenance_defaults() {
 	return array(
-		'mode'            => 'off',   // off | on | scheduled.
+		'mode'            => 'off',   // off | on | scheduled | plan.
+		'steps'           => array(),  // The plan: steps from a moment on, see includes/plan.php.
 		'start'           => '',      // YYYY-MM-DDTHH:MM in the site's time zone.
 		'end'             => '',
 		'page'            => 0,
@@ -107,6 +108,23 @@ function clean_maintenance_short_link_rules() {
 function clean_maintenance_settings( $blog_id = 0 ) {
 	static $cache = array();
 	$blog_id = $blog_id ? (int) $blog_id : get_current_blog_id();
+	if ( ! isset( $cache[ $blog_id ] ) ) {
+		$s                 = clean_maintenance_raw_settings( $blog_id );
+		$cache[ $blog_id ] = 'plan' === $s['mode'] && function_exists( 'clean_maintenance_apply_plan' ) ? clean_maintenance_apply_plan( $s ) : $s;
+	}
+	return $cache[ $blog_id ];
+}
+
+/**
+ * Settings as stored – with the plan as steps instead of the step that applies right now.
+ * For forms that save the settings again.
+ *
+ * @param int $blog_id Site ID, 0 for the current site.
+ * @return array
+ */
+function clean_maintenance_raw_settings( $blog_id = 0 ) {
+	static $cache = array();
+	$blog_id = $blog_id ? (int) $blog_id : get_current_blog_id();
 	if ( isset( $cache[ $blog_id ] ) ) {
 		return $cache[ $blog_id ];
 	}
@@ -166,6 +184,9 @@ function clean_maintenance_ts( $value, $tz = null ) {
  */
 function clean_maintenance_is_active( $s = null, $tz = null ) {
 	$s = $s ? $s : clean_maintenance_settings();
+	if ( 'plan' === $s['mode'] && function_exists( 'clean_maintenance_apply_plan' ) ) {
+		$s = clean_maintenance_apply_plan( $s, null, $tz );
+	}
 	if ( 'on' === $s['mode'] ) {
 		return true;
 	}
@@ -192,6 +213,12 @@ function clean_maintenance_is_active( $s = null, $tz = null ) {
  */
 function clean_maintenance_status( $s = null, $tz = null ) {
 	$s = $s ? $s : clean_maintenance_settings();
+	if ( 'plan' === $s['mode'] && function_exists( 'clean_maintenance_apply_plan' ) ) {
+		$s = clean_maintenance_apply_plan( $s, null, $tz );
+	}
+	if ( ! empty( $s['plan'] ) && function_exists( 'clean_maintenance_plan_status' ) ) {
+		return clean_maintenance_plan_status( $s, $tz );
+	}
 	if ( 'on' === $s['mode'] ) {
 		return array( true, 'areas' === ( $s['scope'] ?? 'all' ) ? __( 'On – only certain areas', 'clean-maintenance' ) : __( 'On', 'clean-maintenance' ), 'on' );
 	}
