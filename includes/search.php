@@ -86,22 +86,81 @@ function clean_maintenance_sitemap_filter( $items, $prefix, $s = null ) {
 	}
 	return $items;
 }
+/**
+ * Is the whole site closed right now (not only some areas)? Then the sitemap names only the
+ * pages that stay open, so search engines learn just the addresses they can actually read.
+ *
+ * @param array|null $s Settings.
+ * @return bool
+ */
+function clean_maintenance_sitemap_open_only( $s = null ) {
+	$s = $s ? $s : clean_maintenance_settings();
+	return 'areas' !== ( $s['scope'] ?? 'all' ) && clean_maintenance_is_active( $s );
+}
+
+/**
+ * IDs of the published pages and posts that an exception keeps open while the site is closed.
+ *
+ * @param array|null $s Settings.
+ * @return int[]
+ */
+function clean_maintenance_sitemap_open_ids( $s = null ) {
+	static $ids = null;
+	if ( null !== $ids ) {
+		return $ids;
+	}
+	$s     = $s ? $s : clean_maintenance_settings();
+	$lines = array_keys( clean_maintenance_exception_slugs( $s['exclude'] ?? '' ) );
+	$ids   = array();
+	if ( ! $lines ) {
+		return $ids;
+	}
+	$home  = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+	$cands = get_posts(
+		array(
+			'post_type'      => array( 'page', 'post' ),
+			'post_status'    => 'publish',
+			'fields'         => 'ids',
+			'posts_per_page' => -1,
+			'no_found_rows'  => true,
+			'cm_all'         => true,
+		)
+	);
+	foreach ( (array) $cands as $id ) {
+		$path = clean_maintenance_request_path( (string) wp_parse_url( get_permalink( $id ), PHP_URL_PATH ), $home );
+		foreach ( $lines as $line ) {
+			if ( clean_maintenance_path_matches( $path, $line ) ) {
+				$ids[] = (int) $id;
+				break;
+			}
+		}
+	}
+	return $ids;
+}
+
 add_filter(
 	'wp_sitemaps_post_types',
 	function ( $types ) {
-		return clean_maintenance_sitemap_filter( $types, 'post' );
+		$types = clean_maintenance_sitemap_filter( $types, 'post' );
+		if ( clean_maintenance_sitemap_open_only() ) {
+			$types = array_intersect_key( $types, array_flip( array( 'page', 'post' ) ) );
+		}
+		return $types;
 	}
 );
 add_filter(
 	'wp_sitemaps_taxonomies',
 	function ( $taxonomies ) {
-		return clean_maintenance_sitemap_filter( $taxonomies, 'tax' );
+		return clean_maintenance_sitemap_open_only() ? array() : clean_maintenance_sitemap_filter( $taxonomies, 'tax' );
 	}
 );
 add_filter(
 	'wp_sitemaps_add_provider',
 	function ( $provider, $name ) {
 		$s = clean_maintenance_settings();
+		if ( 'users' === $name && clean_maintenance_sitemap_open_only( $s ) ) {
+			return false;
+		}
 		return 'users' === $name && in_array( 'users', clean_maintenance_clean_sitemap_off( $s['sitemap_off'] ?? array() ), true ) ? false : $provider;
 	},
 	10,
@@ -144,6 +203,10 @@ add_filter(
 	'wp_sitemaps_posts_query_args',
 	function ( $args ) {
 		$hidden = clean_maintenance_sitemap_hidden_ids();
+		if ( clean_maintenance_sitemap_open_only() ) {
+			$open             = array_values( array_diff( clean_maintenance_sitemap_open_ids(), $hidden ) );
+			$args['post__in'] = $open ? $open : array( 0 ); // Nothing open: an empty sitemap.
+		}
 		if ( $hidden ) {
 			$args['post__not_in'] = array_values( array_unique( array_merge( (array) ( $args['post__not_in'] ?? array() ), $hidden ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- short list of hidden pages.
 		}

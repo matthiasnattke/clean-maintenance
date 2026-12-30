@@ -4,7 +4,7 @@ Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.12.0
+Stable tag: 0.12.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,9 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 9. Network overview: all sites with state, period and maintenance page, switch one or many at once.
 
 == Changelog ==
+
+= 0.12.1 =
+* While the whole site is closed, the sitemap lists only the pages that stay open (the exceptions); categories, tags and authors are left out. Search engines learn just the addresses they can read.
 
 = 0.12.0 =
 * New: a plan of steps instead of the single mode. Each step applies from a moment on – the whole site closed with a few pages open, the site open with a few areas closed, or everything open – and can show a maintenance page of its own.
