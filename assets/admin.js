@@ -15,9 +15,12 @@ jQuery( function ( $ ) {
 	paintSwatch( $( '#cm-bg-color' ).val() );
 
 	function syncWhen() {
-		$( '.cm-when' ).toggle( $( 'input[name="clean_maintenance[mode]"]:checked' ).val() === 'scheduled' );
+		var mode = $( 'input[name="clean_maintenance[mode]"]:checked' ).val();
+		$( '.cm-when' ).toggle( mode === 'scheduled' );
+		$( '.cm-scope' ).toggle( mode !== 'off' );
+		$( '.cm-areas' ).toggle( mode !== 'off' && $( 'input[name="clean_maintenance[scope]"]:checked' ).val() === 'areas' );
 	}
-	$( 'input[name="clean_maintenance[mode]"]' ).on( 'change', syncWhen );
+	$( 'input[name="clean_maintenance[mode]"], input[name="clean_maintenance[scope]"]' ).on( 'change', syncWhen );
 	syncWhen();
 
 	function syncDesign() {

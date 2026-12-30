@@ -178,11 +178,11 @@ function clean_maintenance_send_headers( $s, $preview ) {
 	if ( $preview ) {
 		return;
 	}
-	$end    = clean_maintenance_ts( $s['end'] );
+	$end    = 'scheduled' === $s['mode'] ? clean_maintenance_ts( $s['end'] ) : (int) ( $GLOBALS['clean_maintenance_until'] ?? 0 );
 	$status = (int) ( $GLOBALS['clean_maintenance_status'] ?? 503 );
 	status_header( $status );
 	if ( 503 === $status ) {
-		header( 'Retry-After: ' . ( ( 'scheduled' === $s['mode'] && $end > time() ) ? max( 60, $end - time() ) : HOUR_IN_SECONDS ) );
+		header( 'Retry-After: ' . ( $end > time() ? max( 60, $end - time() ) : HOUR_IN_SECONDS ) );
 	}
 }
 
@@ -348,7 +348,13 @@ function clean_maintenance_blocks_visitor( $s = null ) {
 	if ( ! clean_maintenance_is_active( $s ) || clean_maintenance_bypass( $s ) ) {
 		return false;
 	}
+	if ( is_feed() && is_singular() && clean_maintenance_limited_view( $s ) && clean_maintenance_post_closed( get_queried_object(), $s ) ) {
+		return true; // The comment feed of a closed post, even when feeds are excepted.
+	}
 	if ( is_robots() || ( ! empty( $s['sitemap_open'] ) && clean_maintenance_is_sitemap() ) || clean_maintenance_excluded( $s ) ) {
+		return false;
+	}
+	if ( 'areas' === ( $s['scope'] ?? 'all' ) && ! clean_maintenance_request_closed( $s ) ) {
 		return false;
 	}
 	return ! ( ! empty( $s['bypass_bots'] ) && clean_maintenance_is_bot() && clean_maintenance_verified_crawler( clean_maintenance_client_ip(), isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '' ) );
@@ -560,7 +566,7 @@ add_action(
 		$bar->add_node(
 			array(
 				'id'    => 'cm-maintenance',
-				'title' => esc_html__( 'Maintenance mode active', 'clean-maintenance' ),
+				'title' => clean_maintenance_areas_only() ? esc_html__( 'Some areas closed', 'clean-maintenance' ) : esc_html__( 'Maintenance mode active', 'clean-maintenance' ),
 				'href'  => admin_url( 'options-general.php?page=clean-maintenance' ),
 			)
 		);

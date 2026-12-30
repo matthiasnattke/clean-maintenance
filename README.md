@@ -91,6 +91,7 @@ Requirements: WordPress 6.4 or later, PHP 8.0 or later.
 Every site has its own settings under **Settings → Maintenance mode**:
 
 - **Mode** – off, on or scheduled. Without a start the mode applies right away, without an end until you turn it off.
+- **What is closed** – the whole site (default) or only certain areas: one page or path per line, `/` is the front page, `/ until 2027-01-01 00:00` opens it by itself. *Close posts published before* keeps older posts closed; they also stay out of lists, search, archives, feeds and the sitemap.
 - **Design** – "Page from WordPress" or "Classic".
 - **Maintenance page** – best create a page of its own as a draft or private; then it is not visible anywhere else.
 - **Background** – image from the media library and/or colour.
@@ -106,6 +107,7 @@ In a multisite network, **Network Admin → Settings → Maintenance mode** show
 
 - Action `clean_maintenance_render` – fires right before the maintenance page is printed, e.g. to hide your own bars.
 - Filter `clean_maintenance_site_name` – the name on the simple default notice.
+- Function `clean_maintenance_hidden_sql( 'p' )` – SQL condition that leaves closed posts out of database queries of your own; `''` when nothing is hidden.
 - Settings per site live in the option `clean_maintenance`; defaults in `clean_maintenance_defaults()`.
 
 ```

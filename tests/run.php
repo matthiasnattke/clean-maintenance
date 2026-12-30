@@ -489,6 +489,47 @@ test( 'Single-use access link: once, on its host, only with a whole key', functi
 	same( '', clean_maintenance_once_link( 'https://example.org/a/', 1 ), 'no multisite, no pass' );
 } );
 
+echo "\nOnly certain areas\n";
+
+test( 'Closed areas: front page, paths with everything below, language prefix, opening by date', function () {
+	$until = clean_maintenance_ts( '2027-01-01T00:00' );
+	$s     = settings( array( 'mode' => 'on', 'scope' => 'areas', 'areas' => "/ until 2027-01-01 00:00\n# note\nshop/old # later\n/Lab/\nnot a path" ) );
+	same( 3, count( clean_maintenance_parse_areas( $s['areas'] ) ) );
+	same( $until, clean_maintenance_closed_area( '/', $s, $until - 60 )['until'], 'front page closed' );
+	same( '/', clean_maintenance_closed_area( '/page/2/', $s, $until - 60 )['path'], 'second page of the front page' );
+	same( null, clean_maintenance_closed_area( '/', $s, $until ), 'front page opens by itself' );
+	same( '/shop/old', clean_maintenance_closed_area( '/shop/old/thing/', $s )['path'] );
+	same( null, clean_maintenance_closed_area( '/shop/', $s ) );
+	same( null, clean_maintenance_closed_area( '/shop/older/', $s ), 'whole segments only' );
+	same( '/lab', clean_maintenance_closed_area( '/lab/', $s )['path'] );
+	same( null, clean_maintenance_closed_area( '/lab/', settings() ), 'empty by default' );
+} );
+
+test( 'Posts before a date are closed, pages and newer posts are open', function () {
+	$s    = settings( array( 'mode' => 'on', 'scope' => 'areas', 'areas_before' => '2012-01-01' ) );
+	$post = function ( $date, $type = 'post' ) {
+		return (object) array( 'post_type' => $type, 'post_date' => $date, 'post_parent' => 0 );
+	};
+	same( true, clean_maintenance_post_closed( $post( '2011-12-31 23:59:59' ), $s ) );
+	same( false, clean_maintenance_post_closed( $post( '2012-01-01 00:00:00' ), $s ) );
+	same( false, clean_maintenance_post_closed( $post( '2008-01-01 00:00:00', 'page' ), $s ) );
+	same( false, clean_maintenance_post_closed( $post( '2008-01-01 00:00:00' ), array( 'mode' => 'off' ) + $s ), 'mode off' );
+	same( false, clean_maintenance_post_closed( $post( '2008-01-01 00:00:00' ), array( 'scope' => 'all' ) + $s ), 'whole site: nothing special' );
+} );
+
+test( 'Links to open pages stay, links to closed areas go', function () {
+	$s = settings( array( 'mode' => 'on', 'scope' => 'areas', 'areas' => 'shop' ) );
+	same( true, clean_maintenance_path_reachable( '/about/', $s ) );
+	same( false, clean_maintenance_path_reachable( '/shop/', $s ) );
+} );
+
+test( 'Form values of the areas are checked', function () {
+	$out = clean_maintenance_sanitize( array( 'mode' => 'on', 'scope' => 'areas', 'areas' => "/ until 2027-01-01 00:00\nshop", 'areas_before' => '2012-01-01' ) );
+	same( array( 'areas', "/ until 2027-01-01 00:00\nshop", '2012-01-01' ), array( $out['scope'], $out['areas'], $out['areas_before'] ) );
+	$out = clean_maintenance_sanitize( array( 'scope' => 'x', 'areas_before' => '1.1.2012' ) );
+	same( array( 'all', '' ), array( $out['scope'], $out['areas_before'] ) );
+} );
+
 echo "\nVersion\n";
 
 test( 'Version number matches everywhere', function () {

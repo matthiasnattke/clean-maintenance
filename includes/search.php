@@ -136,7 +136,7 @@ function clean_maintenance_sitemap_hidden_ids( $s = null ) {
 	if ( (int) $s['page'] ) {
 		$ids[] = (int) $s['page'];
 	}
-	$ids = array_values( array_unique( $ids ) );
+	$ids = array_values( array_unique( array_merge( $ids, clean_maintenance_closed_page_ids( $s ) ) ) );
 	return $ids;
 }
 

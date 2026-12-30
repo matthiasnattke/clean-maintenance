@@ -57,7 +57,7 @@ function clean_maintenance_path_reachable( $path, $s ) {
 			return true;
 		}
 	}
-	return false;
+	return clean_maintenance_areas_only( $s ) && ! clean_maintenance_closed_area( $path, $s );
 }
 
 /**
@@ -199,7 +199,7 @@ add_filter(
 add_filter(
 	'body_class',
 	function ( $classes ) {
-		if ( clean_maintenance_limited_view() ) {
+		if ( clean_maintenance_limited_view() && ! clean_maintenance_areas_only() ) {
 			$classes[] = 'cm-limited';
 		}
 		return $classes;

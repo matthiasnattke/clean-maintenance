@@ -74,6 +74,7 @@ define( 'CLEAN_MAINTENANCE_FILE', dirname( __DIR__ ) . '/clean-maintenance.php' 
 require dirname( __DIR__ ) . '/includes/core.php';
 require dirname( __DIR__ ) . '/includes/frontend.php';
 require dirname( __DIR__ ) . '/includes/links.php';
+require dirname( __DIR__ ) . '/includes/areas.php';
 $GLOBALS['cm_test_query_vars'] = array();
 function get_query_var( $name, $default = '' ) { return $GLOBALS['cm_test_query_vars'][ $name ] ?? $default; }
 require dirname( __DIR__ ) . '/includes/search.php';

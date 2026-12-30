@@ -120,6 +120,9 @@ function clean_maintenance_sanitize( $in ) {
 		$v         = sanitize_text_field( $in[ $k ] ?? '' );
 		$out[ $k ] = preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $v ) ? $v : '';
 	}
+	$out['scope']           = 'areas' === ( $in['scope'] ?? '' ) ? 'areas' : 'all';
+	$out['areas']           = sanitize_textarea_field( $in['areas'] ?? '' );
+	$out['areas_before']    = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $in['areas_before'] ?? '' ) ) ? $in['areas_before'] : '';
 	$out['page']            = absint( $in['page'] ?? 0 );
 	$out['bg_image']        = absint( $in['bg_image'] ?? 0 );
 	$out['bg_color']        = (string) sanitize_hex_color( $in['bg_color'] ?? '' );
@@ -405,6 +408,34 @@ function clean_maintenance_render_settings() {
 							</label>
 						<?php endforeach; ?>
 					</fieldset>
+					<fieldset class="cm-scope cm-sub">
+						<legend class="cm-field"><span><?php esc_html_e( 'What is closed?', 'clean-maintenance' ); ?></span></legend>
+						<div class="cm-tiles cm-tiles-2">
+							<?php
+							$scopes = array(
+								'all'   => array( 'cup', __( 'The whole site', 'clean-maintenance' ), __( 'Everything except the exceptions under “Access”.', 'clean-maintenance' ) ),
+								'areas' => array( 'key', __( 'Only certain areas', 'clean-maintenance' ), __( 'The site is open, only the areas below show the maintenance page.', 'clean-maintenance' ) ),
+							);
+							foreach ( $scopes as $v => $m ) :
+								?>
+								<label class="cm-tile">
+									<input type="radio" name="<?php echo esc_attr( $n ); ?>[scope]" value="<?php echo esc_attr( $v ); ?>" <?php checked( $s['scope'], $v ); ?>>
+									<span class="cm-tile-ico"><?php echo clean_maintenance_icon( $m[0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+									<span class="cm-tile-title"><?php echo esc_html( $m[1] ); ?></span>
+									<span class="cm-tile-text"><?php echo esc_html( $m[2] ); ?></span>
+								</label>
+							<?php endforeach; ?>
+						</div>
+					</fieldset>
+					<div class="cm-areas cm-sub">
+						<label class="cm-field" for="cm-areas"><span><?php esc_html_e( 'Closed areas', 'clean-maintenance' ); ?></span></label>
+						<textarea id="cm-areas" name="<?php echo esc_attr( $n ); ?>[areas]" rows="4" class="large-text code" placeholder="/ until 2027-01-01 00:00&#10;shop"><?php echo esc_textarea( $s['areas'] ); ?></textarea>
+						<p class="cm-help"><?php esc_html_e( 'One page or path per line, with everything below it; a single / is the front page. With “until 2027-01-01 00:00” behind it, the area opens by itself.', 'clean-maintenance' ); ?></p>
+					</div>
+					<div class="cm-areas cm-sub">
+						<label class="cm-field"><span><?php esc_html_e( 'Close posts published before', 'clean-maintenance' ); ?></span><input type="date" name="<?php echo esc_attr( $n ); ?>[areas_before]" value="<?php echo esc_attr( $s['areas_before'] ); ?>"></label>
+						<p class="cm-help"><?php esc_html_e( 'These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. Image files stay reachable at their own address.', 'clean-maintenance' ); ?></p>
+					</div>
 					<div class="cm-when cm-sub">
 						<div class="cm-row">
 							<label class="cm-field"><span><?php esc_html_e( 'Start', 'clean-maintenance' ); ?></span><input type="datetime-local" name="<?php echo esc_attr( $n ); ?>[start]" value="<?php echo esc_attr( $s['start'] ); ?>"></label>

@@ -246,5 +246,17 @@
 	"Search engines can still read the sitemap while visitors see the maintenance page, like the robots.txt. Turn it off if the addresses should stay secret until the launch.": "Suchmaschinen können die Sitemap weiter lesen, während Besucher die Wartungsseite sehen – wie die robots.txt. Schalte es aus, wenn die Adressen bis zum Start geheim bleiben sollen.",
 	"Own rules for robots.txt": "Eigene Regeln für die robots.txt",
 	"Added below the lines WordPress writes. One rule per line (Field: value), comments with #. Other lines are dropped when saving.": "Kommen unter die Zeilen, die WordPress schreibt. Eine Regel pro Zeile (Feld: Wert), Kommentare mit #. Andere Zeilen fallen beim Speichern weg.",
-	"Open robots.txt": "robots.txt öffnen"
+	"Open robots.txt": "robots.txt öffnen",
+	"What is closed?": "Was ist geschlossen?",
+	"The whole site": "Die ganze Website",
+	"Everything except the exceptions under “Access”.": "Alles bis auf die Ausnahmen unter „Zugang“.",
+	"Only certain areas": "Nur bestimmte Bereiche",
+	"The site is open, only the areas below show the maintenance page.": "Die Website ist offen, nur die Bereiche unten zeigen die Wartungsseite.",
+	"Closed areas": "Geschlossene Bereiche",
+	"One page or path per line, with everything below it; a single / is the front page. With “until 2027-01-01 00:00” behind it, the area opens by itself.": "Eine Seite oder ein Pfad je Zeile, samt allem darunter; ein einzelnes / ist die Startseite. Mit „bis 2027-01-01 00:00“ dahinter öffnet sich der Bereich von selbst.",
+	"Close posts published before": "Beiträge geschlossen halten, die erschienen sind vor dem",
+	"These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. Image files stay reachable at their own address.": "Diese Beiträge fehlen auch in Listen, Suche, Archiven, Feeds und Sitemap, bis du sie öffnest. Leer lassen, damit alle Beiträge offen sind. Bilddateien bleiben unter ihrer eigenen Adresse erreichbar.",
+	"This post is not available at the moment.": "Dieser Beitrag ist im Moment nicht verfügbar.",
+	"On – only certain areas": "An – nur bestimmte Bereiche",
+	"Some areas closed": "Teile geschlossen"
 }

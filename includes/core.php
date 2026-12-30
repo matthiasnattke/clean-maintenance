@@ -43,6 +43,9 @@ function clean_maintenance_defaults() {
 		'page'            => 0,
 		'bg_image'        => 0,
 		'bg_color'        => '',
+		'scope'           => 'all',    // all | areas: the whole site or only certain areas.
+		'areas'           => '',       // Closed paths, one per line; "/ until 2027-01-01 00:00".
+		'areas_before'    => '',       // YYYY-MM-DD: posts published before are closed.
 		'exclude'         => 'feed', // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- setting name, not a query argument.
 		'roles'           => array( 'administrator', 'editor' ), // May see the site.
 		'backend_roles'   => array(),  // May use the dashboard (administrators always).
@@ -190,7 +193,7 @@ function clean_maintenance_is_active( $s = null, $tz = null ) {
 function clean_maintenance_status( $s = null, $tz = null ) {
 	$s = $s ? $s : clean_maintenance_settings();
 	if ( 'on' === $s['mode'] ) {
-		return array( true, __( 'On', 'clean-maintenance' ), 'on' );
+		return array( true, 'areas' === ( $s['scope'] ?? 'all' ) ? __( 'On – only certain areas', 'clean-maintenance' ) : __( 'On', 'clean-maintenance' ), 'on' );
 	}
 	if ( 'scheduled' !== $s['mode'] ) {
 		return array( false, __( 'Off', 'clean-maintenance' ), 'off' );

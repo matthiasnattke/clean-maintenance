@@ -4,7 +4,7 @@ Tags: maintenance, maintenance mode, multisite, coming soon, rest api
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.10.0
+Stable tag: 0.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ It does one thing and stays out of your way: no page builder, no contact forms, 
 = Features =
 
 * **Mode:** off, on, or scheduled with start and end picked from a calendar (in the site's time zone).
+* **Only certain areas:** turn it round – the site is open and only the pages, paths or older posts you list are closed, for example to open a site step by step. An area can open by itself at a set time.
 * **Your own page:** any WordPress page – even a draft or a private page – becomes the maintenance page, shown in the style of your theme without header and footer, with background image and colour.
 * **Classic design:** a simple standalone page with heading, text and background, independent of the theme.
 * **Exceptions:** one slug or IP address per line, comments with #. The dashboard, login and robots.txt always stay reachable.
@@ -75,6 +76,11 @@ The action `clean_maintenance_render` fires right before the maintenance page is
 9. Network overview: all sites with state, period and maintenance page, switch one or many at once.
 
 == Changelog ==
+
+= 0.11.0 =
+* New: maintenance mode for certain areas only. The site is open, and just the listed pages or paths and, if you like, all posts published before a date show the maintenance page. An area can open by itself at a set time ("/ until 2027-01-01 00:00").
+* Closed posts also stay out of lists, search, archives, feeds, previous/next links, the REST API and the sitemap; so do categories and tags that only hold closed posts. People with access see everything as before.
+* For themes with database queries of their own: clean_maintenance_hidden_sql() returns the matching condition.
 
 = 0.10.0 =
 * New: clean_maintenance_once_link() gives one browser the access pass through a link that works once, within two minutes and only for network administrators. Clean Mobile Connect uses it so a paired phone can read posts during maintenance.
