@@ -158,7 +158,9 @@ add_filter(
 	'wp_sitemaps_add_provider',
 	function ( $provider, $name ) {
 		$s = clean_maintenance_settings();
-		if ( 'users' === $name && clean_maintenance_sitemap_open_only( $s ) ) {
+		// While the whole site is closed: no authors, and no sitemaps of other plugins (such as a
+		// second language), which do not know which pages stay open.
+		if ( clean_maintenance_sitemap_open_only( $s ) && ! in_array( $name, array( 'posts', 'taxonomies' ), true ) ) {
 			return false;
 		}
 		return 'users' === $name && in_array( 'users', clean_maintenance_clean_sitemap_off( $s['sitemap_off'] ?? array() ), true ) ? false : $provider;
@@ -198,6 +200,14 @@ function clean_maintenance_sitemap_hidden_ids( $s = null ) {
 	$ids = array_values( array_unique( array_merge( $ids, clean_maintenance_closed_page_ids( $s ) ) ) );
 	return $ids;
 }
+
+// The front page is closed while the whole site is: leave its entry out.
+add_filter(
+	'wp_sitemaps_posts_show_on_front_entry',
+	function ( $show ) {
+		return clean_maintenance_sitemap_open_only() ? false : $show;
+	}
+);
 
 add_filter(
 	'wp_sitemaps_posts_query_args',
