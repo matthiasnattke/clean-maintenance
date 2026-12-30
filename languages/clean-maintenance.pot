@@ -262,7 +262,7 @@ msgid "Close posts published before"
 msgstr ""
 
 #: includes/admin.php:437
-msgid "These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. Image files stay reachable at their own address."
+msgid "These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. A single older post opens when its address is in the exceptions under “Access”. Image files stay reachable at their own address."
 msgstr ""
 
 #: includes/admin.php:441 includes/widget.php:116
@@ -527,7 +527,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/areas.php:352
+#: includes/areas.php:407
 msgid "This post is not available at the moment."
 msgstr ""
 

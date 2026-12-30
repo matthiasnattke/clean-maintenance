@@ -263,8 +263,8 @@ msgid "Close posts published before"
 msgstr "Beiträge geschlossen halten, die erschienen sind vor dem"
 
 #: includes/admin.php:437
-msgid "These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. Image files stay reachable at their own address."
-msgstr "Diese Beiträge fehlen auch in Listen, Suche, Archiven, Feeds und Sitemap, bis du sie öffnest. Leer lassen, damit alle Beiträge offen sind. Bilddateien bleiben unter ihrer eigenen Adresse erreichbar."
+msgid "These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. A single older post opens when its address is in the exceptions under “Access”. Image files stay reachable at their own address."
+msgstr "Diese Beiträge fehlen auch in Listen, Suche, Archiven, Feeds und Sitemap, bis du sie öffnest. Leer lassen, damit alle Beiträge offen sind. Ein einzelner älterer Beitrag öffnet sich, wenn seine Adresse unter „Zugang“ bei den Ausnahmen steht. Bilddateien bleiben unter ihrer eigenen Adresse erreichbar."
 
 #: includes/admin.php:441 includes/widget.php:116
 msgid "Start"
@@ -528,7 +528,7 @@ msgstr "Feed"
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: includes/areas.php:352
+#: includes/areas.php:407
 msgid "This post is not available at the moment."
 msgstr "Dieser Beitrag ist im Moment nicht verfügbar."
 

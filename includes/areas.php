@@ -89,6 +89,65 @@ function clean_maintenance_closed_before( $s = null ) {
 }
 
 /**
+ * Older posts that are open all the same because their address is in the list of exceptions.
+ *
+ * @param array|null $s Settings.
+ * @return int[]
+ */
+function clean_maintenance_open_ids( $s = null ) {
+	static $cache = array();
+	$s    = $s ? $s : clean_maintenance_settings();
+	$list = (string) ( $s['exclude'] ?? '' );
+	$key  = get_current_blog_id() . '|' . md5( $list );
+	if ( isset( $cache[ $key ] ) ) {
+		return $cache[ $key ];
+	}
+	$cache[ $key ] = array();
+	$slugs         = clean_maintenance_exception_slugs( $list );
+	if ( ! $slugs ) {
+		return array();
+	}
+	$home  = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+	$posts = get_posts(
+		array(
+			'post_name__in'  => array_values( array_unique( $slugs ) ),
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 200,
+			'no_found_rows'  => true,
+			'cm_all'         => 1,
+		)
+	);
+	foreach ( $posts as $post ) {
+		$path = clean_maintenance_request_path( (string) wp_parse_url( (string) get_permalink( $post ), PHP_URL_PATH ), $home );
+		foreach ( array_keys( $slugs ) as $line ) {
+			if ( clean_maintenance_path_matches( $path, $line ) ) {
+				$cache[ $key ][] = (int) $post->ID;
+				break;
+			}
+		}
+	}
+	return $cache[ $key ];
+}
+
+/**
+ * Last part of every path in the list of exceptions – the slug, if the path leads to a post.
+ *
+ * @param string $text Setting "exclude".
+ * @return array<string,string> Path => slug.
+ */
+function clean_maintenance_exception_slugs( $text ) {
+	$out = array();
+	foreach ( preg_split( '/\R/', (string) $text ) as $line ) {
+		$line = trim( trim( preg_replace( '/#.*$/', '', $line ) ), '/' );
+		if ( '' !== $line && ! clean_maintenance_is_ip_rule( $line ) && preg_match( '#(?:^|/)([^/\s]+)$#', $line, $m ) && ! is_numeric( $m[1] ) ) {
+			$out[ $line ] = strtolower( $m[1] );
+		}
+	}
+	return $out;
+}
+
+/**
  * Is a post closed because of its date? Attachments follow the post they belong to.
  *
  * @param mixed      $post Post object.
@@ -103,7 +162,7 @@ function clean_maintenance_post_closed( $post, $s = null ) {
 	if ( in_array( $post->post_type, array( 'attachment', 'revision' ), true ) ) {
 		return ! empty( $post->post_parent ) && clean_maintenance_post_closed( get_post( (int) $post->post_parent ), $s );
 	}
-	return 'post' === $post->post_type && (string) $post->post_date < $before;
+	return 'post' === $post->post_type && (string) $post->post_date < $before && ! in_array( (int) ( $post->ID ?? 0 ), clean_maintenance_open_ids( $s ), true );
 }
 
 /**
@@ -127,8 +186,10 @@ function clean_maintenance_hidden_sql( $table ) {
 		return '';
 	}
 	$table = preg_replace( '/[^A-Za-z0-9_]/', '', (string) $table );
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the table name is reduced to letters, digits and underscores.
-	return $wpdb->prepare( " AND NOT ( {$table}.post_type = 'post' AND {$table}.post_date < %s )", clean_maintenance_closed_before() );
+	$open  = clean_maintenance_open_ids();
+	$open  = $open ? " AND {$table}.ID NOT IN (" . implode( ',', array_map( 'intval', $open ) ) . ')' : '';
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the table name is reduced to letters, digits and underscores, the IDs are integers.
+	return $wpdb->prepare( " AND NOT ( {$table}.post_type = 'post' AND {$table}.post_date < %s{$open} )", clean_maintenance_closed_before() );
 }
 
 /**
@@ -231,16 +292,7 @@ function clean_maintenance_hide_in_query( $q ) {
 		$q->set( 'cm_hide', 1 ); // Added to the WHERE clause below.
 		return;
 	}
-	if ( array( 'post' ) === array_values( $types ) ) {
-		$open = array(
-			'after'     => clean_maintenance_closed_before(),
-			'inclusive' => true,
-		);
-		$old  = $q->get( 'date_query' );
-		$q->set( 'date_query', $old ? array( 'relation' => 'AND', $old, array( $open ) ) : array( $open ) );
-		return;
-	}
-	// Several post types and no filters allowed: leave them out by ID.
+	// No filters allowed: leave them out by ID.
 	$hidden = clean_maintenance_hidden_ids();
 	$in     = array_map( 'intval', (array) $q->get( 'post__in' ) );
 	if ( $in ) {
@@ -274,6 +326,7 @@ function clean_maintenance_hidden_ids() {
 	if ( ! isset( $ids[ $key ] ) ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- kept for the request.
 		$ids[ $key ] = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' AND post_date < %s", clean_maintenance_closed_before() ) ) );
+		$ids[ $key ] = array_values( array_diff( $ids[ $key ], clean_maintenance_open_ids() ) );
 	}
 	return $ids[ $key ];
 }
@@ -310,8 +363,10 @@ function clean_maintenance_closed_term_ids() {
 	if ( isset( $ids[ $key ] ) ) {
 		return $ids[ $key ];
 	}
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- kept for the request.
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT tt.term_id AS id, tt.parent AS parent, SUM( CASE WHEN p.post_type = 'post' AND p.post_date < %s THEN 0 ELSE 1 END ) AS open_posts FROM {$wpdb->term_taxonomy} tt JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id JOIN {$wpdb->posts} p ON p.ID = tr.object_id AND p.post_status = 'publish' GROUP BY tt.term_id, tt.parent", clean_maintenance_closed_before() ) );
+	$open_ids = clean_maintenance_open_ids();
+	$open_sql = $open_ids ? ' AND p.ID NOT IN (' . implode( ',', array_map( 'intval', $open_ids ) ) . ')' : '';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only; kept for the request.
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT tt.term_id AS id, tt.parent AS parent, SUM( CASE WHEN p.post_type = 'post' AND p.post_date < %s$open_sql THEN 0 ELSE 1 END ) AS open_posts FROM {$wpdb->term_taxonomy} tt JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id JOIN {$wpdb->posts} p ON p.ID = tr.object_id AND p.post_status = 'publish' GROUP BY tt.term_id, tt.parent", clean_maintenance_closed_before() ) );
 	$list = array();
 	$open = array();
 	foreach ( $rows as $r ) {

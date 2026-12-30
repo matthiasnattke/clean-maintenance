@@ -434,7 +434,7 @@ function clean_maintenance_render_settings() {
 					</div>
 					<div class="cm-areas cm-sub">
 						<label class="cm-field"><span><?php esc_html_e( 'Close posts published before', 'clean-maintenance' ); ?></span><input type="date" name="<?php echo esc_attr( $n ); ?>[areas_before]" value="<?php echo esc_attr( $s['areas_before'] ); ?>"></label>
-						<p class="cm-help"><?php esc_html_e( 'These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. Image files stay reachable at their own address.', 'clean-maintenance' ); ?></p>
+						<p class="cm-help"><?php esc_html_e( 'These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. A single older post opens when its address is in the exceptions under “Access”. Image files stay reachable at their own address.', 'clean-maintenance' ); ?></p>
 					</div>
 					<div class="cm-when cm-sub">
 						<div class="cm-row">

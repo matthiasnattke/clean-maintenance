@@ -255,8 +255,8 @@
 	"Closed areas": "Geschlossene Bereiche",
 	"One page or path per line, with everything below it; a single / is the front page. With “until 2027-01-01 00:00” behind it, the area opens by itself.": "Eine Seite oder ein Pfad je Zeile, samt allem darunter; ein einzelnes / ist die Startseite. Mit „bis 2027-01-01 00:00“ dahinter öffnet sich der Bereich von selbst.",
 	"Close posts published before": "Beiträge geschlossen halten, die erschienen sind vor dem",
-	"These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. Image files stay reachable at their own address.": "Diese Beiträge fehlen auch in Listen, Suche, Archiven, Feeds und Sitemap, bis du sie öffnest. Leer lassen, damit alle Beiträge offen sind. Bilddateien bleiben unter ihrer eigenen Adresse erreichbar.",
 	"This post is not available at the moment.": "Dieser Beitrag ist im Moment nicht verfügbar.",
 	"On – only certain areas": "An – nur bestimmte Bereiche",
-	"Some areas closed": "Teile geschlossen"
+	"Some areas closed": "Teile geschlossen",
+	"These posts also disappear from lists, search, archives, feeds and the sitemap until you open them. Leave empty to keep all posts open. A single older post opens when its address is in the exceptions under “Access”. Image files stay reachable at their own address.": "Diese Beiträge fehlen auch in Listen, Suche, Archiven, Feeds und Sitemap, bis du sie öffnest. Leer lassen, damit alle Beiträge offen sind. Ein einzelner älterer Beitrag öffnet sich, wenn seine Adresse unter „Zugang“ bei den Ausnahmen steht. Bilddateien bleiben unter ihrer eigenen Adresse erreichbar."
 }

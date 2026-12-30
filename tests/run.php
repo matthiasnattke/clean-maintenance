@@ -517,6 +517,10 @@ test( 'Posts before a date are closed, pages and newer posts are open', function
 	same( false, clean_maintenance_post_closed( $post( '2008-01-01 00:00:00' ), array( 'scope' => 'all' ) + $s ), 'whole site: nothing special' );
 } );
 
+test( 'Exceptions name single posts by the end of their path', function () {
+	same( array( '2007/01/21/Willkommen' => 'willkommen', 'about' => 'about' ), clean_maintenance_exception_slugs( "2007/01/21/Willkommen/ # start\n192.168.178.0/24\n2011\nabout\n" ) );
+} );
+
 test( 'Links to open pages stay, links to closed areas go', function () {
 	$s = settings( array( 'mode' => 'on', 'scope' => 'areas', 'areas' => 'shop' ) );
 	same( true, clean_maintenance_path_reachable( '/about/', $s ) );
